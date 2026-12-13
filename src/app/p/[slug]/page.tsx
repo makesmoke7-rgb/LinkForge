@@ -14,7 +14,6 @@ export default async function PaginaPublica({
     .from("pages")
     .select("*")
     .eq("slug", slug)
-    .eq("published", true)
     .single();
 
   if (error || !pagina) notFound();
