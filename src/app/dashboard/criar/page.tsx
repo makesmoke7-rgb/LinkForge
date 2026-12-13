@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import ImageUpload from "./image-upload";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { criarPagina } from "../actions";
@@ -63,8 +64,7 @@ export default async function NovaPagina({
               className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3" />
           </label>
 
-          <label className="block text-sm">
-            Link da imagem
+          <ImageUpload />
             <input name="image_url" type="url"
               className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3" />
           </label>
