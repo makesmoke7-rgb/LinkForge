@@ -1,88 +1,36 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Logo } from "@/components/ui";
+import { AuthForm } from "./auth-form";
 
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+export const metadata: Metadata = {
+  title: "Entrar — LINKFORGE",
+  robots: { index: false },
+};
 
-export default function LoginPage() {
-  const supabase = createClient();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setMessage("");
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    setLoading(false);
-    setMessage(error ? error.message : "Login realizado!");
-  }
-
-  async function handleSignup() {
-    setLoading(true);
-    setMessage("");
-
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
-
-    setLoading(false);
-    setMessage(error ? error.message : "Cadastro realizado! Verifique seu e-mail.");
-  }
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ modo?: string; erro?: string }>;
+}) {
+  const { modo, erro } = await searchParams;
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#080b14] p-6 text-white">
-      <form
-        onSubmit={handleLogin}
-        className="w-full max-w-md space-y-5 rounded-2xl border border-white/10 bg-white/5 p-8"
-      >
-        <h1 className="text-3xl font-bold">LINKFORGE</h1>
-        <p className="text-white/60">Entre na sua conta ou crie uma nova.</p>
-
-        <input
-          type="email"
-          required
-          placeholder="Seu e-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-black/30 p-4 outline-none"
-        />
-
-        <input
-          type="password"
-          required
-          minLength={6}
-          placeholder="Sua senha"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-black/30 p-4 outline-none"
-        />
-
-        <button
-          disabled={loading}
-          className="w-full rounded-xl bg-blue-600 p-4 font-semibold disabled:opacity-50"
-        >
-          {loading ? "Aguarde..." : "Entrar"}
-        </button>
-
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleSignup}
-          className="w-full rounded-xl border border-white/20 p-4"
-        >
-          Criar conta
-        </button>
-
-        {message && <p className="text-sm text-white/70">{message}</p>}
-      </form>
+    <main className="relative isolate flex min-h-screen flex-col items-center justify-center px-5 py-16">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[420px] w-[620px] -translate-x-1/2 rounded-full"
+        style={{ background: "radial-gradient(closest-side, rgb(255 122 89 / .22), transparent)" }}
+      />
+      <Link href="/" aria-label="LINKFORGE, página inicial" className="mb-8">
+        <Logo />
+      </Link>
+      <AuthForm
+        modoInicial={modo === "cadastro" ? "cadastro" : "entrar"}
+        erroInicial={erro === "confirmacao" ? "Não foi possível confirmar seu e-mail. Tente entrar ou criar a conta novamente." : ""}
+      />
+      <Link href="/" className="mt-8 text-sm text-white/50 transition hover:text-white">
+        ← Voltar ao início
+      </Link>
     </main>
   );
-}
