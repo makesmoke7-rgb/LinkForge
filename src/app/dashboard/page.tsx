@@ -51,7 +51,7 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <Link href="/dashboard/nova" className="btn btn-primary">
+          <Link href="/dashboard/criar" className="btn btn-primary">
             + Criar página
           </Link>
         </div>
