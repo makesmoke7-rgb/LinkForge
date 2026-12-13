@@ -26,16 +26,16 @@ export async function criarPagina(formData: FormData) {
   const priceValue = String(formData.get("price") || "").trim();
 
   if (!title || !buttonUrl) {
-    redirect("/dashboard/nova?erro=campos");
+    redirect("/dashboard/criar?erro=campos");
   }
 
   try {
     const url = new URL(buttonUrl);
     if (!["http:", "https:"].includes(url.protocol)) {
-      redirect("/dashboard/nova?erro=link");
+      redirect("/dashboard/criar?erro=link");
     }
   } catch {
-    redirect("/dashboard/nova?erro=link");
+    redirect("/dashboard/criar?erro=link");
   }
 
   const slugBase = title
@@ -60,9 +60,11 @@ export async function criarPagina(formData: FormData) {
 
   if (priceValue) {
     const price = Number(priceValue);
+
     if (!Number.isFinite(price) || price < 0) {
-      redirect("/dashboard/nova?erro=preco");
+      redirect("/dashboard/criar?erro=preco");
     }
+
     pageData.price = price;
   }
 
@@ -71,7 +73,7 @@ export async function criarPagina(formData: FormData) {
     .insert(pageData);
 
   if (error) {
-    redirect("/dashboard/nova?erro=salvar");
+    redirect("/dashboard/criar?erro=salvar");
   }
 
   revalidatePath("/dashboard");
