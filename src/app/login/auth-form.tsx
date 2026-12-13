@@ -7,16 +7,17 @@ import { createClient } from "@/lib/supabase/client";
 
 type Modo = "entrar" | "cadastro";
 
+
 function traduzir(msg: string) {
   const m = msg.toLowerCase();
 
   if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
-  if (m.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.";
-  if (m.includes("already registered")) return "Este e-mail já está cadastrado. Tente entrar.";
-  if (m.includes("password should be")) return "A senha deve ter pelo menos 8 caracteres.";
-  if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas. Aguarde um pouco e tente de novo.";
-
-  return "Algo deu errado. Tente novamente.";
+  if (m.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar.";
+  if (m.includes("already registered")) return "Este e-mail já está cadastrado.";
+  if (m.includes("password")) return "Problema com a senha: " + msg;
+  if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas. Aguarde um pouco.";
+  
+  return "Erro do Supabase: " + msg;
 }
 
 const campo =
