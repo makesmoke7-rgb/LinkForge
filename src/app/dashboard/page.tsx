@@ -92,7 +92,7 @@ export default async function DashboardPage() {
               <p className="text-white/60">
                 Você ainda não criou nenhuma página.
               </p>
-              <Link href="/dashboard/nova" className="btn btn-primary mt-6 inline-flex">
+              <Link href="/dashboard/criar" className="btn btn-primary mt-6 inline-flex">
                 Criar minha primeira página
               </Link>
             </div>
