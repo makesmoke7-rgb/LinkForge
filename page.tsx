@@ -1,7 +1,19 @@
+import { Header } from "@/components/header";
+import { Demo, Features, FinalCta, Footer, Hero, HowItWorks, Plans } from "@/components/sections";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <h1 className="text-3xl font-bold tracking-tight">LINKFORGE</h1>
-    </main>
+    <>
+      <Header />
+      <main className="overflow-x-clip">
+        <Hero />
+        <Demo />
+        <HowItWorks />
+        <Features />
+        <Plans />
+        <FinalCta />
+      </main>
+      <Footer />
+    </>
   );
 }
