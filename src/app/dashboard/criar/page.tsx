@@ -65,9 +65,6 @@ export default async function NovaPagina({
           </label>
 
           <ImageUpload />
-            <input name="image_url" type="url"
-              className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3" />
-          </label>
 
           <label className="block text-sm">
             Link do WhatsApp ou checkout
