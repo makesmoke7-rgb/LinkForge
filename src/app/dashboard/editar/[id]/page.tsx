@@ -40,11 +40,13 @@ export default async function EditarPagina({
         </h1>
 
         <p className="mt-3 text-white/60">
-          Atualize as informações do seu produto.
+          Atualize seu produto e personalize o visual da página.
         </p>
 
         <form action={atualizarPagina} className="card mt-8 space-y-5 p-6">
           <input type="hidden" name="id" value={pagina.id} />
+
+          <h2 className="text-lg font-semibold">Informações do produto</h2>
 
           <label className="block text-sm">
             Nome do produto
@@ -92,6 +94,46 @@ export default async function EditarPagina({
               placeholder="https://..."
               className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3"
             />
+          </label>
+
+          <div className="border-t border-white/10 pt-6">
+            <h2 className="text-lg font-semibold">Personalização visual</h2>
+            <p className="mt-2 text-sm text-white/50">
+              Escolha as cores e o formato dos botões da sua página.
+            </p>
+          </div>
+
+          <label className="flex items-center justify-between gap-4 text-sm">
+            Cor de fundo
+            <input
+              type="color"
+              name="background_color"
+              defaultValue={pagina.background_color || "#08090d"}
+              className="h-12 w-16 cursor-pointer rounded-lg border-0 bg-transparent"
+            />
+          </label>
+
+          <label className="flex items-center justify-between gap-4 text-sm">
+            Cor principal
+            <input
+              type="color"
+              name="primary_color"
+              defaultValue={pagina.primary_color || "#9333ea"}
+              className="h-12 w-16 cursor-pointer rounded-lg border-0 bg-transparent"
+            />
+          </label>
+
+          <label className="block text-sm">
+            Formato do botão
+            <select
+              name="button_style"
+              defaultValue={pagina.button_style || "rounded"}
+              className="mt-2 w-full rounded-xl border border-white/10 bg-[#11131b] p-3"
+            >
+              <option value="rounded">Arredondado</option>
+              <option value="square">Quadrado</option>
+              <option value="pill">Pílula</option>
+            </select>
           </label>
 
           <button type="submit" className="btn btn-primary w-full">
