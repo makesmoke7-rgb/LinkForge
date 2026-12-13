@@ -14,7 +14,6 @@ export async function sair() {
 
 export async function criarPagina(formData: FormData) {
   const supabase = await createClient();
-
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
@@ -29,12 +28,15 @@ export async function criarPagina(formData: FormData) {
     redirect("/dashboard/criar?erro=campos");
   }
 
+  let url: URL;
+
   try {
-    const url = new URL(buttonUrl);
-    if (!["http:", "https:"].includes(url.protocol)) {
-      redirect("/dashboard/criar?erro=link");
-    }
+    url = new URL(buttonUrl);
   } catch {
+    redirect("/dashboard/criar?erro=link");
+  }
+
+  if (!["http:", "https:"].includes(url.protocol)) {
     redirect("/dashboard/criar?erro=link");
   }
 
@@ -80,4 +82,61 @@ export async function criarPagina(formData: FormData) {
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
+}
+
+export async function excluirPagina(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const id = String(formData.get("id") || "");
+
+  if (!id) return;
+
+  const { error } = await supabase
+    .from("pages")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) {
+    throw new Error("Não foi possível excluir a página.");
+  }
+
+  revalidatePath("/dashboard");
+}
+
+export async function alternarPublicacao(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const id = String(formData.get("id") || "");
+
+  if (!id) return;
+
+  const { data: pagina, error: buscaError } = await supabase
+    .from("pages")
+    .select("published")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (buscaError || !pagina) {
+    throw new Error("Não foi possível localizar a página.");
+  }
+
+  const { error } = await supabase
+    .from("pages")
+    .update({ published: !pagina.published })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) {
+    throw new Error("Não foi possível atualizar a publicação.");
+  }
+
+  revalidatePath("/dashboard");
 }
