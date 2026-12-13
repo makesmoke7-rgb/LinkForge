@@ -154,8 +154,29 @@ export async function atualizarPagina(formData: FormData) {
   const imageUrl = String(formData.get("image_url") || "").trim();
   const priceValue = String(formData.get("price") || "").trim();
 
+  const backgroundColor = String(
+    formData.get("background_color") || "#08090d"
+  );
+
+  const primaryColor = String(
+    formData.get("primary_color") || "#9333ea"
+  );
+
+  const buttonStyle = String(
+    formData.get("button_style") || "rounded"
+  );
+
   if (!id || !title || !buttonUrl) {
     throw new Error("Preencha o nome e o link de compra.");
+  }
+
+  if (!/^#[0-9a-fA-F]{6}$/.test(backgroundColor) ||
+      !/^#[0-9a-fA-F]{6}$/.test(primaryColor)) {
+    throw new Error("Cor inválida.");
+  }
+
+  if (!["rounded", "square", "pill"].includes(buttonStyle)) {
+    throw new Error("Formato de botão inválido.");
   }
 
   let url: URL;
@@ -176,6 +197,9 @@ export async function atualizarPagina(formData: FormData) {
     button_url: buttonUrl,
     image_url: imageUrl || null,
     price: null,
+    background_color: backgroundColor,
+    primary_color: primaryColor,
+    button_style: buttonStyle,
   };
 
   if (priceValue) {
@@ -199,5 +223,7 @@ export async function atualizarPagina(formData: FormData) {
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/editar/" + id);
+
   redirect("/dashboard");
 }
