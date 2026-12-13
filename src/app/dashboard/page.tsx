@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Icon, Logo } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { sair } from "./actions";
 
@@ -13,24 +13,23 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (!claims) redirect("/login");
+  if (!user) redirect("/login");
 
-  const email = typeof claims.email === "string" ? claims.email : "";
+  const { data: pages } = await supabase
+    .from("pages")
+    .select("id, title, slug, price")
+    .eq("user_id", user.id);
 
   return (
     <div className="min-h-screen">
       <header className="border-b border-white/10 bg-ink/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link href="/" aria-label="LINKFORGE, página inicial">
-            <Logo />
-          </Link>
-
+          <Link href="/"><Logo /></Link>
           <div className="flex items-center gap-3">
             <span className="hidden max-w-[220px] truncate text-sm text-white/55 sm:block">
-              {email}
+              {user.email}
             </span>
             <form action={sair}>
               <button type="submit" className="btn btn-ghost h-10 px-5">
@@ -42,50 +41,81 @@ export default async function DashboardPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-5 py-12 md:py-16">
-        <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
-          Seu <span className="text-forge">painel</span>
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-semibold md:text-4xl">
+              Seu <span className="text-forge">painel</span>
+            </h1>
+            <p className="mt-3 text-white/60">
+              Gerencie suas páginas de venda.
+            </p>
+          </div>
 
-        <p className="mt-3 max-w-xl text-white/60">
-          Sua conta está ativa. A criação de páginas estará disponível em breve.
-        </p>
+          <Link href="/dashboard/nova" className="btn btn-primary">
+            + Criar página
+          </Link>
+        </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <div className="card p-8">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold">
-                Plano atual
-              </h2>
-              <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/45">
-                FREE
-              </span>
-            </div>
+            <h2 className="font-display text-lg font-semibold">
+              Plano atual
+            </h2>
+            <span className="mt-5 inline-block rounded-full border border-white/10 px-3 py-1 text-xs text-white/60">
+              FREE
+            </span>
             <p className="mt-5 text-sm text-white/60">
-              Você está no plano FREE. O plano PRO ainda não está disponível.
+              Você está no plano FREE.
             </p>
           </div>
 
           <div className="card p-8">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold">
-                Suas páginas
-              </h2>
-              <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold">
-                Em breve
-              </span>
-            </div>
-            <p className="mt-5 text-sm text-white/60">
-              Você ainda não tem páginas. O editor será liberado nas próximas etapas.
+            <h2 className="font-display text-lg font-semibold">
+              Suas páginas
+            </h2>
+            <p className="mt-3 text-3xl font-semibold text-forge">
+              {pages?.length ?? 0}
             </p>
-            <button
-              type="button"
-              disabled
-              className="btn btn-ghost mt-6 w-full cursor-not-allowed opacity-60"
-            >
-              <Icon name="layout" className="h-4 w-4" /> Criar página
-            </button>
+            <p className="mt-2 text-sm text-white/60">
+              Páginas cadastradas na sua conta.
+            </p>
           </div>
         </div>
+
+        <section className="mt-12">
+          <h2 className="font-display text-xl font-semibold">
+            Minhas páginas
+          </h2>
+
+          {!pages?.length ? (
+            <div className="card mt-5 p-8 text-center">
+              <p className="text-white/60">
+                Você ainda não criou nenhuma página.
+              </p>
+              <Link href="/dashboard/nova" className="btn btn-primary mt-6 inline-flex">
+                Criar minha primeira página
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-5 grid gap-4">
+              {pages.map((page) => (
+                <div key={page.id} className="card flex flex-wrap items-center justify-between gap-4 p-6">
+                  <div>
+                    <h3 className="font-semibold">{page.title}</h3>
+                    <p className="mt-1 text-sm text-white/50">
+                      /{page.slug}
+                    </p>
+                  </div>
+                  <span className="text-sm text-forge">
+                    {page.price != null
+                      ? `R$ ${Number(page.price).toFixed(2)}`
+                      : "Sem preço"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );
