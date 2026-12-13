@@ -1,12 +1,11 @@
 // Configuração central da landing page.
-// Quando login/cadastro existirem, preencha as rotas abaixo (ex.: "/entrar", "/cadastro")
-// e todos os botões passam a funcionar automaticamente.
+// Login e cadastro compartilham a rota /login (o parâmetro define a aba inicial).
 export const ROTAS: { login: string | null; cadastro: string | null } = {
-  login: null,
-  cadastro: null,
+  login: "/login",
+  cadastro: "/login?modo=cadastro",
 };
 
-// Enquanto não há cadastro, "Criar minha página" leva à seção de planos.
+// Se o cadastro for desativado (null), "Criar minha página" volta para a seção de planos.
 export const HREF_CRIAR: string = ROTAS.cadastro ?? "#planos";
 
 export const NAV = [
