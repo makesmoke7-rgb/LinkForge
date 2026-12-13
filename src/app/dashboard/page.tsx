@@ -6,6 +6,7 @@ import { Logo } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { sair } from "./actions";
 import CopiarLink from "./copiar-link";
+import GerenciarPagina from "./gerenciar-pagina";
 
 export const metadata: Metadata = {
   title: "Painel — LINKFORGE",
@@ -107,6 +108,7 @@ export default async function DashboardPage() {
                     <p className="mt-1 break-all text-sm text-white/50">
                       /p/{page.slug}
                     </p>
+
                     <span className={`mt-3 inline-block rounded-full px-3 py-1 text-xs ${
                       page.published
                         ? "bg-green-500/10 text-green-400"
@@ -132,6 +134,11 @@ export default async function DashboardPage() {
                     >
                       Visualizar
                     </Link>
+
+                    <GerenciarPagina
+                      id={page.id}
+                      published={page.published ?? false}
+                    />
                   </div>
                 </div>
               ))}
