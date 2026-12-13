@@ -1,4 +1,4 @@
-# LINKFORGE atualização
+# LINKFORGE atualização nova
 
 Plataforma SaaS para criar páginas profissionais de vendas (Brasil, foco em WhatsApp).
 
