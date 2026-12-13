@@ -1,0 +1,16 @@
+# Copie para .env.local (local) e cadastre as mesmas chaves na Vercel.
+# NUNCA coloque valores reais neste arquivo.
+
+# Supabase (públicas: podem ir ao navegador)
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+
+# URL do site (local: http://localhost:3000)
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+
+# Somente servidor (NUNCA usar o prefixo NEXT_PUBLIC_)
+SUPABASE_SECRET_KEY=
+
+# CashinPay (fase PRO, ainda não usado)
+# CASHINPAY_API_KEY=
+# CASHINPAY_WEBHOOK_SECRET=
