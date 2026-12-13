@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { sair } from "./actions";
+import CopiarLink from "./copiar-link";
 
 export const metadata: Metadata = {
   title: "Painel — LINKFORGE",
@@ -19,8 +20,9 @@ export default async function DashboardPage() {
 
   const { data: pages } = await supabase
     .from("pages")
-    .select("id, title, slug, price")
-    .eq("user_id", user.id);
+    .select("id, title, slug, price, published")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
 
   return (
     <div className="min-h-screen">
@@ -100,17 +102,37 @@ export default async function DashboardPage() {
             <div className="mt-5 grid gap-4">
               {pages.map((page) => (
                 <div key={page.id} className="card flex flex-wrap items-center justify-between gap-4 p-6">
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="font-semibold">{page.title}</h3>
-                    <p className="mt-1 text-sm text-white/50">
-                      /{page.slug}
+                    <p className="mt-1 break-all text-sm text-white/50">
+                      /p/{page.slug}
                     </p>
+                    <span className={`mt-3 inline-block rounded-full px-3 py-1 text-xs ${
+                      page.published
+                        ? "bg-green-500/10 text-green-400"
+                        : "bg-yellow-500/10 text-yellow-400"
+                    }`}>
+                      {page.published ? "Publicada" : "Rascunho"}
+                    </span>
                   </div>
-                  <span className="text-sm text-forge">
-                    {page.price != null
-                      ? `R$ ${Number(page.price).toFixed(2)}`
-                      : "Sem preço"}
-                  </span>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-sm text-forge">
+                      {page.price != null
+                        ? `R$ ${Number(page.price).toFixed(2)}`
+                        : "Sem preço"}
+                    </span>
+
+                    <CopiarLink slug={page.slug} />
+
+                    <Link
+                      href={`/p/${page.slug}`}
+                      target="_blank"
+                      className="btn btn-primary"
+                    >
+                      Visualizar
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>
