@@ -73,7 +73,9 @@ export async function criarPagina(formData: FormData) {
     .insert(pageData);
 
   if (error) {
-    redirect("/dashboard/criar?erro=salvar");
+    redirect(
+      `/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(error.message)}`
+    );
   }
 
   revalidatePath("/dashboard");
