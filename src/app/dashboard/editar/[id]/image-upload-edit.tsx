@@ -6,14 +6,18 @@ import { createClient } from "@/lib/supabase/client";
 
 export default function ImageUploadEdit({
   initialImageUrl,
+  onImageChange,
 }: {
   initialImageUrl: string;
+  onImageChange: (url: string) => void;
 }) {
   const [imageUrl, setImageUrl] = useState(initialImageUrl);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleUpload(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -32,8 +36,10 @@ export default function ImageUploadEdit({
 
     try {
       const supabase = createClient();
-      const { data: { user }, error: authError } =
-        await supabase.auth.getUser();
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
 
       if (authError || !user) {
         throw new Error("Faça login novamente.");
@@ -53,13 +59,17 @@ export default function ImageUploadEdit({
         .getPublicUrl(path);
 
       setImageUrl(data.publicUrl);
+      onImageChange(data.publicUrl);
       setMessage("Nova imagem enviada!");
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Erro ao enviar imagem."
+        error instanceof Error
+          ? error.message
+          : "Erro ao enviar imagem."
       );
     } finally {
       setLoading(false);
+      event.target.value = "";
     }
   }
 
@@ -95,7 +105,11 @@ export default function ImageUploadEdit({
         />
       </label>
 
-      <input type="hidden" name="image_url" value={imageUrl} />
+      <input
+        type="hidden"
+        name="image_url"
+        value={imageUrl}
+      />
 
       {message && (
         <p className="text-sm text-white/60">{message}</p>
