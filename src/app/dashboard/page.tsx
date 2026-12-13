@@ -128,6 +128,13 @@ export default async function DashboardPage() {
                     <CopiarLink slug={page.slug} />
 
                     <Link
+                      href={`/dashboard/editar/${page.id}`}
+                      className="btn btn-ghost"
+                    >
+                      Editar
+                    </Link>
+
+                    <Link
                       href={`/p/${page.slug}`}
                       target="_blank"
                       className="btn btn-primary"
