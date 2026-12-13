@@ -140,3 +140,64 @@ export async function alternarPublicacao(formData: FormData) {
 
   revalidatePath("/dashboard");
 }
+
+export async function atualizarPagina(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const id = String(formData.get("id") || "").trim();
+  const title = String(formData.get("title") || "").trim();
+  const description = String(formData.get("description") || "").trim();
+  const buttonUrl = String(formData.get("button_url") || "").trim();
+  const imageUrl = String(formData.get("image_url") || "").trim();
+  const priceValue = String(formData.get("price") || "").trim();
+
+  if (!id || !title || !buttonUrl) {
+    throw new Error("Preencha o nome e o link de compra.");
+  }
+
+  let url: URL;
+
+  try {
+    url = new URL(buttonUrl);
+  } catch {
+    throw new Error("Informe um link válido.");
+  }
+
+  if (!["http:", "https:"].includes(url.protocol)) {
+    throw new Error("Informe um link válido.");
+  }
+
+  const dados: Record<string, unknown> = {
+    title,
+    description: description || null,
+    button_url: buttonUrl,
+    image_url: imageUrl || null,
+    price: null,
+  };
+
+  if (priceValue) {
+    const price = Number(priceValue);
+
+    if (!Number.isFinite(price) || price < 0) {
+      throw new Error("Informe um preço válido.");
+    }
+
+    dados.price = price;
+  }
+
+  const { error } = await supabase
+    .from("pages")
+    .update(dados)
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) {
+    throw new Error("Não foi possível salvar as alterações.");
+  }
+
+  revalidatePath("/dashboard");
+  redirect("/dashboard");
+}
