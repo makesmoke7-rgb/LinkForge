@@ -154,24 +154,18 @@ export async function atualizarPagina(formData: FormData) {
   const imageUrl = String(formData.get("image_url") || "").trim();
   const priceValue = String(formData.get("price") || "").trim();
 
-  const backgroundColor = String(
-    formData.get("background_color") || "#08090d"
-  );
-
-  const primaryColor = String(
-    formData.get("primary_color") || "#9333ea"
-  );
-
-  const buttonStyle = String(
-    formData.get("button_style") || "rounded"
-  );
+  const backgroundColor = String(formData.get("background_color") || "");
+  const primaryColor = String(formData.get("primary_color") || "");
+  const buttonStyle = String(formData.get("button_style") || "");
 
   if (!id || !title || !buttonUrl) {
     throw new Error("Preencha o nome e o link de compra.");
   }
 
-  if (!/^#[0-9a-fA-F]{6}$/.test(backgroundColor) ||
-      !/^#[0-9a-fA-F]{6}$/.test(primaryColor)) {
+  if (
+    !/^#[0-9a-fA-F]{6}$/.test(backgroundColor) ||
+    !/^#[0-9a-fA-F]{6}$/.test(primaryColor)
+  ) {
     throw new Error("Cor inválida.");
   }
 
@@ -212,18 +206,25 @@ export async function atualizarPagina(formData: FormData) {
     dados.price = price;
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("pages")
     .update(dados)
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("id, slug, background_color, primary_color, button_style")
+    .maybeSingle();
 
   if (error) {
-    throw new Error("Não foi possível salvar as alterações.");
+    throw new Error("Erro ao salvar: " + error.message);
+  }
+
+  if (!data) {
+    throw new Error("Nenhuma página foi atualizada. Verifique o acesso ao registro.");
   }
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/editar/" + id);
+  revalidatePath("/p/" + data.slug);
 
   redirect("/dashboard");
 }
