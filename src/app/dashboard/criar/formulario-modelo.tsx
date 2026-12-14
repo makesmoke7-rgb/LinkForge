@@ -39,7 +39,7 @@ export default function FormularioModelo({
   const [template, setTemplate] = useState("product");
 
   const campo =
-    "mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3";
+    "mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white";
 
   return (
     <form action={action} className="card mt-8 space-y-5 p-6">
@@ -63,6 +63,7 @@ export default function FormularioModelo({
               <p className="mt-1 text-sm text-white/50">
                 {modelo.descricao}
               </p>
+
               {template === modelo.id && (
                 <p className="mt-3 text-xs font-semibold text-purple-300">
                   Modelo selecionado
@@ -77,6 +78,8 @@ export default function FormularioModelo({
 
       {template === "product" && (
         <>
+          <h2 className="text-lg font-semibold">Informações do produto</h2>
+
           <label className="block text-sm">
             Nome do produto
             <input name="title" required maxLength={100} className={campo} />
@@ -103,6 +106,8 @@ export default function FormularioModelo({
 
       {template === "services" && (
         <>
+          <h2 className="text-lg font-semibold">Informações do serviço</h2>
+
           <label className="block text-sm">
             Nome do profissional ou empresa
             <input name="title" required maxLength={100} className={campo} />
@@ -114,7 +119,7 @@ export default function FormularioModelo({
           </label>
 
           <label className="block text-sm">
-            Descrição dos serviços
+            Quais serviços você oferece?
             <textarea name="description" rows={5} maxLength={2000} className={campo} />
           </label>
 
@@ -129,6 +134,8 @@ export default function FormularioModelo({
 
       {template === "portfolio" && (
         <>
+          <h2 className="text-lg font-semibold">Seu portfólio</h2>
+
           <label className="block text-sm">
             Seu nome ou nome profissional
             <input name="title" required maxLength={100} className={campo} />
@@ -150,6 +157,8 @@ export default function FormularioModelo({
 
       {template === "links" && (
         <>
+          <h2 className="text-lg font-semibold">Sua página de links</h2>
+
           <label className="block text-sm">
             Seu nome ou nome da página
             <input name="title" required maxLength={100} className={campo} />
