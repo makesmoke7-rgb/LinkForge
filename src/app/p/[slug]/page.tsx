@@ -7,6 +7,271 @@ type LinkItem = {
   url: string;
 };
 
+type PageBlock = {
+  id: string;
+  type: string;
+  content?: string;
+  title?: string;
+  url?: string;
+  image_url?: string;
+  alignment?: "left" | "center" | "right";
+  size?: "small" | "medium" | "large";
+  button_style?: "rounded" | "square" | "pill";
+  background_color?: string;
+  text_color?: string;
+  links?: LinkItem[];
+};
+
+function validarCor(cor: string | undefined, padrao: string) {
+  return cor && /^#[0-9a-fA-F]{6}$/.test(cor) ? cor : padrao;
+}
+
+function validarUrl(valor?: string) {
+  if (!valor) return null;
+
+  try {
+    const url = new URL(valor);
+    return ["http:", "https:"].includes(url.protocol)
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function estiloBotao(estilo?: string) {
+  if (estilo === "square") return "10px";
+  if (estilo === "pill") return "999px";
+  return "18px";
+}
+
+function alinhar(alignment?: string) {
+  if (alignment === "left") return "text-left";
+  if (alignment === "right") return "text-right";
+  return "text-center";
+}
+
+function renderBloco(bloco: PageBlock, primaryColor: string) {
+  const textColor = validarCor(bloco.text_color, "#ffffff");
+  const background = validarCor(bloco.background_color, "transparent");
+  const alignment = alinhar(bloco.alignment);
+
+  const tamanhoTexto =
+    bloco.size === "small"
+      ? "text-sm"
+      : bloco.size === "large"
+        ? "text-4xl sm:text-5xl"
+        : "text-2xl sm:text-3xl";
+
+  const url = validarUrl(bloco.url);
+  const imageUrl = validarUrl(bloco.image_url);
+
+  switch (bloco.type) {
+    case "heading":
+      return (
+        <h2
+          key={bloco.id}
+          className={`w-full font-black leading-tight tracking-tight ${alignment} ${tamanhoTexto}`}
+          style={{ color: textColor, backgroundColor: background }}
+        >
+          {bloco.content}
+        </h2>
+      );
+
+    case "text":
+      return (
+        <p
+          key={bloco.id}
+          className={`w-full whitespace-pre-wrap leading-8 ${alignment} ${
+            bloco.size === "small"
+              ? "text-sm"
+              : bloco.size === "large"
+                ? "text-xl"
+                : "text-base"
+          }`}
+          style={{ color: textColor, backgroundColor: background }}
+        >
+          {bloco.content}
+        </p>
+      );
+
+    case "image":
+      return imageUrl ? (
+        <div
+          key={bloco.id}
+          className="w-full overflow-hidden rounded-3xl border border-white/10"
+          style={{ backgroundColor: background }}
+        >
+          <img
+            src={imageUrl}
+            alt={bloco.title || "Imagem"}
+            loading="lazy"
+            className="max-h-[750px] w-full object-cover"
+          />
+        </div>
+      ) : null;
+
+    case "button":
+      return url ? (
+        <div
+          key={bloco.id}
+          className={`flex w-full ${alignment === "text-left" ? "justify-start" : alignment === "text-right" ? "justify-end" : "justify-center"}`}
+        >
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-14 items-center justify-center gap-3 px-8 py-4 text-sm font-bold text-white shadow-xl transition hover:-translate-y-1 hover:brightness-110"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}bb)`,
+              borderRadius: estiloBotao(bloco.button_style),
+              boxShadow: `0 12px 35px ${primaryColor}30`,
+            }}
+          >
+            {bloco.title || "Acessar agora"} ↗
+          </a>
+        </div>
+      ) : null;
+
+    case "video": {
+      const videoUrl = validarUrl(bloco.url);
+      if (!videoUrl) return null;
+
+      let embedUrl: string | null = null;
+
+      try {
+        const parsed = new URL(videoUrl);
+
+        if (
+          parsed.hostname === "www.youtube.com" ||
+          parsed.hostname === "youtube.com"
+        ) {
+          const videoId = parsed.searchParams.get("v");
+          if (videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+          }
+        } else if (parsed.hostname === "youtu.be") {
+          const videoId = parsed.pathname.slice(1);
+          if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+          }
+        } else if (
+          parsed.hostname === "www.youtube-nocookie.com" &&
+          parsed.pathname.startsWith("/embed/")
+        ) {
+          const videoId = parsed.pathname.split("/")[2];
+          if (videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+          }
+        } else if (
+          parsed.hostname === "www.youtube.com" &&
+          parsed.pathname.startsWith("/embed/")
+        ) {
+          const videoId = parsed.pathname.split("/")[2];
+          if (videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+          }
+        } else if (
+          parsed.hostname === "player.vimeo.com" &&
+          parsed.pathname.startsWith("/video/")
+        ) {
+          const videoId = parsed.pathname.split("/")[2];
+          if (/^\d+$/.test(videoId || "")) {
+            embedUrl = `https://player.vimeo.com/video/${videoId}`;
+          }
+        }
+      } catch {
+        return null;
+      }
+
+      return embedUrl ? (
+        <div
+          key={bloco.id}
+          className="w-full overflow-hidden rounded-3xl border border-white/10 bg-black"
+          style={{ backgroundColor: background }}
+        >
+          <div className="aspect-video w-full">
+            <iframe
+              src={embedUrl}
+              title={bloco.title || "Vídeo"}
+              className="h-full w-full"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      ) : (
+        <a
+          key={bloco.id}
+          href={videoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block rounded-2xl border border-white/10 p-5 text-center font-bold"
+          style={{ color: primaryColor }}
+        >
+          Assistir vídeo ↗
+        </a>
+      );
+    }
+
+    case "links":
+      return (
+        <div key={bloco.id} className="flex w-full flex-col gap-3">
+          {(bloco.links || []).map((link, index) => {
+            const linkUrl = validarUrl(link.url);
+            if (!linkUrl || !link.title?.trim()) return null;
+
+            return (
+              <a
+                key={`${bloco.id}-${index}`}
+                href={linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-14 items-center justify-center rounded-2xl px-6 py-4 text-sm font-bold text-white transition hover:-translate-y-1 hover:brightness-110"
+                style={{
+                  background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}bb)`,
+                  borderRadius: estiloBotao(bloco.button_style),
+                }}
+              >
+                {link.title} ↗
+              </a>
+            );
+          })}
+        </div>
+      );
+
+    case "divider":
+      return (
+        <div key={bloco.id} className="w-full py-3">
+          <div
+            className="h-px w-full"
+            style={{ backgroundColor: bloco.background_color || `${primaryColor}55` }}
+          />
+        </div>
+      );
+
+    case "spacer":
+      return (
+        <div
+          key={bloco.id}
+          className="w-full"
+          style={{
+            height:
+              bloco.size === "small"
+                ? "24px"
+                : bloco.size === "large"
+                  ? "100px"
+                  : "56px",
+          }}
+        />
+      );
+
+    default:
+      return null;
+  }
+}
+
 export default async function PaginaPublica({
   params,
 }: {
@@ -24,29 +289,21 @@ export default async function PaginaPublica({
   if (error || !pagina || pagina.published !== true) notFound();
 
   try {
-    await supabase.from("page_views").insert({ page_id: pagina.id });
+    const { error: viewError } = await supabase
+      .from("page_views")
+      .insert({ page_id: pagina.id });
+
+    if (viewError) {
+      console.error("Erro ao registrar visualização:", viewError.message);
+    }
   } catch (error) {
     console.error("Erro ao registrar visualização:", error);
   }
 
-  const backgroundColor = /^#[0-9a-fA-F]{6}$/.test(
-    pagina.background_color || ""
-  )
-    ? pagina.background_color
-    : "#08090d";
+  const backgroundColor = validarCor(pagina.background_color, "#08090d");
+  const primaryColor = validarCor(pagina.primary_color, "#a78bfa");
 
-  const primaryColor = /^#[0-9a-fA-F]{6}$/.test(
-    pagina.primary_color || ""
-  )
-    ? pagina.primary_color
-    : "#a78bfa";
-
-  const buttonRadius =
-    pagina.button_style === "square"
-      ? "12px"
-      : pagina.button_style === "pill"
-        ? "999px"
-        : "18px";
+  const buttonRadius = estiloBotao(pagina.button_style);
 
   const template = [
     "product",
@@ -73,23 +330,26 @@ export default async function PaginaPublica({
         continue;
       }
 
-      try {
-        const endereco = new URL(link.url);
+      const linkUrl = validarUrl(link.url);
 
-        if (
-          endereco.protocol === "https:" ||
-          endereco.protocol === "http:"
-        ) {
-          links.push({
-            title: link.title.trim(),
-            url: endereco.toString(),
-          });
-        }
-      } catch {
-        continue;
+      if (linkUrl) {
+        links.push({
+          title: link.title.trim(),
+          url: linkUrl,
+        });
       }
     }
   }
+
+  const blocks: PageBlock[] = Array.isArray(pagina.blocks)
+    ? pagina.blocks.filter(
+        (item: unknown): item is PageBlock =>
+          !!item &&
+          typeof item === "object" &&
+          typeof (item as PageBlock).id === "string" &&
+          typeof (item as PageBlock).type === "string"
+      )
+    : [];
 
   const price =
     pagina.price !== null && pagina.price !== undefined
@@ -108,9 +368,11 @@ export default async function PaginaPublica({
           ? "Acessar agora"
           : pagina.button_text || "Comprar agora";
 
-  const button = (
+  const buttonUrl = validarUrl(pagina.button_url);
+
+  const button = buttonUrl ? (
     <a
-      href={pagina.button_url}
+      href={buttonUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="group relative inline-flex min-h-14 items-center justify-center gap-3 overflow-hidden px-8 py-4 text-sm font-bold text-white shadow-2xl transition duration-300 hover:-translate-y-1 hover:brightness-110 active:scale-[0.98]"
@@ -126,9 +388,9 @@ export default async function PaginaPublica({
         ↗
       </span>
     </a>
-  );
+  ) : null;
 
-  const image = pagina.image_url;
+  const image = validarUrl(pagina.image_url);
 
   return (
     <main
@@ -155,8 +417,6 @@ export default async function PaginaPublica({
       />
 
       <div className="relative z-10 mx-auto min-h-screen w-full max-w-7xl px-5 py-8 sm:px-8 md:py-12">
-
-        {/* PRODUTO */}
         {template === "product" && (
           <section className="mx-auto flex min-h-[85vh] max-w-6xl items-center">
             <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -202,12 +462,14 @@ export default async function PaginaPublica({
                   </div>
                 )}
 
-                <div className="flex flex-col items-start gap-5 pt-2">
-                  {button}
-                  <p className="text-xs text-white/35">
-                    Experiência segura e direta com o vendedor.
-                  </p>
-                </div>
+                {button && (
+                  <div className="flex flex-col items-start gap-5 pt-2">
+                    {button}
+                    <p className="text-xs text-white/35">
+                      Experiência segura e direta com o vendedor.
+                    </p>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap gap-5 border-t border-white/10 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
                   <span>✦ Experiência premium</span>
@@ -253,7 +515,6 @@ export default async function PaginaPublica({
           </section>
         )}
 
-        {/* SERVIÇOS */}
         {template === "services" && (
           <section className="mx-auto flex min-h-[85vh] max-w-6xl items-center">
             <div className="grid w-full items-center gap-12 lg:grid-cols-2">
@@ -293,7 +554,7 @@ export default async function PaginaPublica({
                   </div>
                 )}
 
-                <div className="mt-9">{button}</div>
+                {button && <div className="mt-9">{button}</div>}
               </div>
 
               <div className="relative">
@@ -331,7 +592,6 @@ export default async function PaginaPublica({
           </section>
         )}
 
-        {/* PORTFÓLIO */}
         {template === "portfolio" && (
           <section className="mx-auto max-w-6xl py-8 md:py-16">
             <div className="mb-12 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
@@ -413,7 +673,6 @@ export default async function PaginaPublica({
           </section>
         )}
 
-        {/* LINKS */}
         {template === "links" && (
           <section className="mx-auto flex min-h-[85vh] max-w-lg items-center justify-center py-8">
             <div
@@ -491,11 +750,7 @@ export default async function PaginaPublica({
                         }}
                       >
                         <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-[120%]" />
-
-                        <span className="relative">
-                          {link.title}
-                        </span>
-
+                        <span className="relative">{link.title}</span>
                         <span className="relative text-lg transition-transform duration-300 group-hover:translate-x-1">
                           ↗
                         </span>
@@ -519,6 +774,12 @@ export default async function PaginaPublica({
                 </div>
               </div>
             </div>
+          </section>
+        )}
+
+        {blocks.length > 0 && (
+          <section className="mx-auto mt-10 flex w-full max-w-5xl flex-col gap-7">
+            {blocks.map((bloco) => renderBloco(bloco, primaryColor))}
           </section>
         )}
 
