@@ -294,3 +294,221 @@
     transition: none;
   }
 }
+
+/* =====================================
+   LINKFORGE — HOLOGRAPHIC HERO
+===================================== */
+
+.hero-stage {
+  isolation: isolate;
+  perspective: 1200px;
+}
+
+.hero-core {
+  z-index: 0;
+  border: 1px solid rgb(167 139 250 / 18%);
+  background:
+    radial-gradient(circle, rgb(139 92 246 / 18%), transparent 68%);
+  box-shadow:
+    0 0 55px rgb(139 92 246 / 12%),
+    inset 0 0 45px rgb(139 92 246 / 10%);
+  animation: hero-core-pulse 5s ease-in-out infinite;
+}
+
+.hero-core-inner {
+  z-index: 1;
+  border: 1px solid rgb(196 181 253 / 35%);
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 20%), transparent 25%),
+    radial-gradient(circle, rgb(139 92 246 / 28%), rgb(76 29 149 / 12%) 55%, transparent 75%);
+  box-shadow:
+    0 0 35px rgb(139 92 246 / 25%),
+    inset 0 0 25px rgb(196 181 253 / 15%);
+  animation: hero-inner-pulse 4s ease-in-out infinite alternate;
+}
+
+.hero-orbit {
+  z-index: 2;
+  pointer-events: none;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#090611, #090611) padding-box,
+    conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgb(139 92 246 / 5%) 55deg,
+      rgb(196 181 253 / 75%) 105deg,
+      transparent 155deg,
+      rgb(217 70 239 / 45%) 245deg,
+      transparent 310deg,
+      rgb(139 92 246 / 5%) 360deg
+    ) border-box;
+  box-shadow: 0 0 18px rgb(139 92 246 / 9%);
+}
+
+.hero-orbit-one {
+  animation: hero-orbit-spin 22s linear infinite;
+}
+
+.hero-orbit-two {
+  border-style: dashed;
+  border-color: rgb(196 181 253 / 16%);
+  transform: translate(-50%, -50%) rotateX(68deg);
+  animation: hero-orbit-spin-reverse 30s linear infinite;
+}
+
+.hero-orbit-three {
+  border-color: rgb(217 70 239 / 20%);
+  transform: translate(-50%, -50%) rotateY(68deg);
+  animation: hero-orbit-spin 17s linear infinite;
+}
+
+.hero-scan {
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(167 139 250 / 45%),
+    rgb(255 255 255 / 65%),
+    rgb(167 139 250 / 45%),
+    transparent
+  );
+  opacity: .35;
+  filter: blur(1px);
+  animation: hero-scan-move 7s ease-in-out infinite;
+}
+
+.hero-scan-two {
+  opacity: .2;
+  animation-delay: -3.5s;
+}
+
+.hero-particle {
+  z-index: 4;
+  opacity: .65;
+  box-shadow:
+    0 0 8px 2px rgb(196 181 253 / 45%),
+    0 0 20px rgb(139 92 246 / 25%);
+  animation: hero-particle-float 5s ease-in-out infinite;
+}
+
+.hero-device {
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
+
+.hero-device-left {
+  transform: perspective(1100px) rotateY(24deg) rotateZ(-5deg) scale(.88);
+}
+
+.hero-device-right {
+  transform: perspective(1100px) rotateY(-24deg) rotateZ(5deg) scale(.88);
+}
+
+.hero-device-center {
+  transform: perspective(1200px) rotateY(-5deg);
+}
+
+.hero-device-left:hover {
+  transform: perspective(1100px) rotateY(16deg) rotateZ(-3deg) translateY(-9px) scale(.9);
+}
+
+.hero-device-right:hover {
+  transform: perspective(1100px) rotateY(-16deg) rotateZ(3deg) translateY(-9px) scale(.9);
+}
+
+.hero-device-center:hover {
+  transform: perspective(1200px) rotateY(0deg) translateY(-8px);
+}
+
+@keyframes hero-core-pulse {
+  0%, 100% {
+    opacity: .65;
+    transform: scale(.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes hero-inner-pulse {
+  from {
+    opacity: .55;
+    transform: translate(-50%, -50%) scale(.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@keyframes hero-orbit-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes hero-orbit-spin-reverse {
+  from {
+    rotate: 360deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+
+@keyframes hero-scan-move {
+  0%, 100% {
+    opacity: .12;
+    transform: translateX(-8%) scaleX(.75);
+  }
+  50% {
+    opacity: .55;
+    transform: translateX(8%) scaleX(1);
+  }
+}
+
+@keyframes hero-particle-float {
+  0%, 100% {
+    opacity: .25;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: .9;
+    transform: translate3d(8px, -16px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-core,
+  .hero-core-inner,
+  .hero-orbit,
+  .hero-scan,
+  .hero-particle {
+    animation: none !important;
+  }
+
+  .hero-device {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-core {
+    opacity: .55;
+  }
+
+  .hero-orbit {
+    display: none;
+  }
+
+  .hero-device {
+    will-change: auto;
+  }
+}
