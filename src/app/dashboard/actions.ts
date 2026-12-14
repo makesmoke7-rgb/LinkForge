@@ -39,6 +39,48 @@ export async function criarPagina(formData: FormData) {
 
   if (!user) redirect("/login");
 
+  // Consultar assinatura do usuário
+  const { data: assinatura, error: assinaturaError } = await supabase
+    .from("user_subscriptions")
+    .select("plan_id, status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (assinaturaError) {
+    redirect("/dashboard/criar?erro=plano");
+  }
+
+  const planoId =
+    assinatura?.status === "active"
+      ? assinatura.plan_id
+      : "free";
+
+  // Buscar limite do plano
+  const { data: plano, error: planoError } = await supabase
+    .from("plans")
+    .select("page_limit")
+    .eq("id", planoId)
+    .single();
+
+  if (planoError || !plano) {
+    redirect("/dashboard/criar?erro=plano");
+  }
+
+  // Contar páginas do usuário
+  const { count, error: contagemError } = await supabase
+    .from("pages")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id);
+
+  if (contagemError || count === null) {
+    redirect("/dashboard/criar?erro=limite");
+  }
+
+  // Impedir criação acima do limite
+  if (count >= plano.page_limit) {
+    redirect("/dashboard/criar?erro=limite");
+  }
+
   const title = String(formData.get("title") || "").trim();
   const description = String(formData.get("description") || "").trim();
   const buttonUrl = String(formData.get("button_url") || "").trim();
