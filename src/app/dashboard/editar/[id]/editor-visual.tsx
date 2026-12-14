@@ -1,4 +1,4 @@
-use client";
+"use client";
 
 import { useState, type ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
