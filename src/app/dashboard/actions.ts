@@ -24,6 +24,13 @@ export async function criarPagina(formData: FormData) {
   const imageUrl = String(formData.get("image_url") || "").trim();
   const priceValue = String(formData.get("price") || "").trim();
 
+  const templateValue = String(formData.get("template") || "product");
+  const templatesPermitidos = ["product", "services", "portfolio", "links"];
+
+  const template = templatesPermitidos.includes(templateValue)
+    ? templateValue
+    : "product";
+
   if (!title || !buttonUrl) {
     redirect("/dashboard/criar?erro=campos");
   }
@@ -55,6 +62,7 @@ export async function criarPagina(formData: FormData) {
     title,
     slug,
     button_url: buttonUrl,
+    template,
   };
 
   if (description) pageData.description = description;
