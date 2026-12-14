@@ -2,6 +2,11 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+type LinkItem = {
+  title: string;
+  url: string;
+};
+
 export default async function PaginaPublica({
   params,
 }: {
@@ -51,6 +56,40 @@ export default async function PaginaPublica({
   ].includes(pagina.template)
     ? pagina.template
     : "product";
+
+  const links: LinkItem[] = [];
+
+  if (template === "links" && Array.isArray(pagina.links)) {
+    for (const item of pagina.links) {
+      if (!item || typeof item !== "object") continue;
+
+      const link = item as { title?: unknown; url?: unknown };
+
+      if (
+        typeof link.title !== "string" ||
+        typeof link.url !== "string" ||
+        !link.title.trim()
+      ) {
+        continue;
+      }
+
+      try {
+        const endereco = new URL(link.url);
+
+        if (
+          endereco.protocol === "https:" ||
+          endereco.protocol === "http:"
+        ) {
+          links.push({
+            title: link.title.trim(),
+            url: endereco.toString(),
+          });
+        }
+      } catch {
+        continue;
+      }
+    }
+  }
 
   const price =
     pagina.price !== null && pagina.price !== undefined
@@ -102,7 +141,8 @@ export default async function PaginaPublica({
         `,
       }}
     >
-      <div className="pointer-events-none absolute inset-0 opacity-[0.035]"
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.035]"
         style={{
           backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
           backgroundSize: "24px 24px",
@@ -120,7 +160,6 @@ export default async function PaginaPublica({
         {template === "product" && (
           <section className="mx-auto flex min-h-[85vh] max-w-6xl items-center">
             <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
-
               <div className="order-2 space-y-7 lg:order-1">
                 <div
                   className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-[0.25em]"
@@ -130,7 +169,8 @@ export default async function PaginaPublica({
                     color: primaryColor,
                   }}
                 >
-                  <span className="h-2 w-2 animate-pulse rounded-full"
+                  <span
+                    className="h-2 w-2 animate-pulse rounded-full"
                     style={{ backgroundColor: primaryColor }}
                   />
                   Disponível agora
@@ -152,15 +192,11 @@ export default async function PaginaPublica({
                 )}
 
                 {price && (
-                  <div className="border-l-2 pl-5"
-                    style={{ borderColor: primaryColor }}
-                  >
+                  <div className="border-l-2 pl-5" style={{ borderColor: primaryColor }}>
                     <p className="mb-2 text-xs uppercase tracking-[0.25em] text-white/40">
                       Investimento
                     </p>
-                    <p className="text-4xl font-black tracking-tight sm:text-5xl"
-                      style={{ color: primaryColor }}
-                    >
+                    <p className="text-4xl font-black tracking-tight sm:text-5xl" style={{ color: primaryColor }}>
                       {price}
                     </p>
                   </div>
@@ -213,7 +249,6 @@ export default async function PaginaPublica({
                   )}
                 </div>
               </div>
-
             </div>
           </section>
         )}
@@ -222,7 +257,6 @@ export default async function PaginaPublica({
         {template === "services" && (
           <section className="mx-auto flex min-h-[85vh] max-w-6xl items-center">
             <div className="grid w-full items-center gap-12 lg:grid-cols-2">
-
               <div>
                 <div
                   className="mb-7 inline-flex rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-[0.3em]"
@@ -240,10 +274,7 @@ export default async function PaginaPublica({
                   <span style={{ color: primaryColor }}>.</span>
                 </h1>
 
-                <div
-                  className="my-8 h-1 w-20 rounded-full"
-                  style={{ backgroundColor: primaryColor }}
-                />
+                <div className="my-8 h-1 w-20 rounded-full" style={{ backgroundColor: primaryColor }} />
 
                 {pagina.description && (
                   <p className="max-w-xl whitespace-pre-wrap text-base leading-8 text-white/60 sm:text-lg">
@@ -256,9 +287,7 @@ export default async function PaginaPublica({
                     <p className="text-xs uppercase tracking-[0.2em] text-white/40">
                       A partir de
                     </p>
-                    <p className="mt-2 text-3xl font-black"
-                      style={{ color: primaryColor }}
-                    >
+                    <p className="mt-2 text-3xl font-black" style={{ color: primaryColor }}>
                       {price}
                     </p>
                   </div>
@@ -291,16 +320,13 @@ export default async function PaginaPublica({
                   )}
 
                   <div className="p-5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.3em]"
-                      style={{ color: primaryColor }}
-                    >
+                    <p className="text-[10px] font-bold uppercase tracking-[0.3em]" style={{ color: primaryColor }}>
                       LINKFORGE / STUDIO
                     </p>
                     <p className="mt-2 text-lg font-bold">{pagina.title}</p>
                   </div>
                 </div>
               </div>
-
             </div>
           </section>
         )}
@@ -309,9 +335,7 @@ export default async function PaginaPublica({
         {template === "portfolio" && (
           <section className="mx-auto max-w-6xl py-8 md:py-16">
             <div className="mb-12 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-              <span className="text-xs font-black tracking-[0.3em]"
-                style={{ color: primaryColor }}
-              >
+              <span className="text-xs font-black tracking-[0.3em]" style={{ color: primaryColor }}>
                 PORTFÓLIO / SELECTED WORK
               </span>
               <span className="text-[10px] uppercase tracking-[0.2em] text-white/35">
@@ -369,9 +393,7 @@ export default async function PaginaPublica({
 
             {pagina.description && (
               <div className="mt-12 grid gap-6 border-b border-white/10 pb-12 md:grid-cols-[180px_1fr]">
-                <p className="text-xs font-bold uppercase tracking-[0.25em]"
-                  style={{ color: primaryColor }}
-                >
+                <p className="text-xs font-bold uppercase tracking-[0.25em]" style={{ color: primaryColor }}>
                   Sobre o trabalho
                 </p>
                 <p className="max-w-3xl whitespace-pre-wrap text-base leading-8 text-white/60 sm:text-lg">
@@ -394,7 +416,8 @@ export default async function PaginaPublica({
         {/* LINKS */}
         {template === "links" && (
           <section className="mx-auto flex min-h-[85vh] max-w-lg items-center justify-center py-8">
-            <div className="relative w-full overflow-hidden rounded-[35px] border border-white/10 bg-white/[0.045] p-7 text-center shadow-2xl backdrop-blur-2xl sm:p-10"
+            <div
+              className="relative w-full overflow-hidden rounded-[35px] border border-white/10 bg-white/[0.045] p-7 text-center shadow-2xl backdrop-blur-2xl sm:p-10"
               style={{ boxShadow: `0 30px 100px ${primaryColor}16` }}
             >
               <div
@@ -404,7 +427,8 @@ export default async function PaginaPublica({
 
               <div className="relative">
                 {image ? (
-                  <div className="mx-auto mb-7 h-28 w-28 rounded-full p-[3px]"
+                  <div
+                    className="mx-auto mb-7 h-28 w-28 rounded-full p-[3px]"
                     style={{
                       background: `linear-gradient(135deg, ${primaryColor}, #ffffff55)`,
                       boxShadow: `0 0 45px ${primaryColor}30`,
@@ -429,9 +453,7 @@ export default async function PaginaPublica({
                   </div>
                 )}
 
-                <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.35em]"
-                  style={{ color: primaryColor }}
-                >
+                <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.35em]" style={{ color: primaryColor }}>
                   MY DIGITAL SPACE
                 </p>
 
@@ -454,7 +476,34 @@ export default async function PaginaPublica({
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <div className="w-full">{button}</div>
+                  {links.length > 0 ? (
+                    links.map((link, index) => (
+                      <a
+                        key={`${index}-${link.url}`}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group relative flex min-h-14 w-full items-center justify-center gap-3 overflow-hidden px-6 py-4 text-sm font-bold text-white shadow-xl transition duration-300 hover:-translate-y-1 hover:brightness-110 active:scale-[0.98]"
+                        style={{
+                          background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}bb)`,
+                          borderRadius: buttonRadius,
+                          boxShadow: `0 12px 35px ${primaryColor}25`,
+                        }}
+                      >
+                        <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-[120%]" />
+
+                        <span className="relative">
+                          {link.title}
+                        </span>
+
+                        <span className="relative text-lg transition-transform duration-300 group-hover:translate-x-1">
+                          ↗
+                        </span>
+                      </a>
+                    ))
+                  ) : (
+                    <div className="w-full">{button}</div>
+                  )}
                 </div>
 
                 {price && (
@@ -478,7 +527,6 @@ export default async function PaginaPublica({
             Crafted with <span style={{ color: primaryColor }}>✦</span> LINKFORGE
           </p>
         </footer>
-
       </div>
     </main>
   );
