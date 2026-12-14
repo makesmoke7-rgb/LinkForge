@@ -167,7 +167,7 @@ export async function atualizarPagina(formData: FormData) {
   const buttonStyle = String(formData.get("button_style") || "");
 
   if (!id || !title || !buttonUrl) {
-    throw new Error("Preencha o nome e o link de compra.");
+    throw new Error("Preencha o nome e o link.");
   }
 
   if (
@@ -219,7 +219,7 @@ export async function atualizarPagina(formData: FormData) {
     .update(dados)
     .eq("id", id)
     .eq("user_id", user.id)
-    .select("id, slug, background_color, primary_color, button_style")
+    .select("id, slug")
     .maybeSingle();
 
   if (error) {
@@ -227,7 +227,7 @@ export async function atualizarPagina(formData: FormData) {
   }
 
   if (!data) {
-    throw new Error("Nenhuma página foi atualizada. Verifique o acesso ao registro.");
+    throw new Error("Nenhuma página foi atualizada.");
   }
 
   revalidatePath("/dashboard");
