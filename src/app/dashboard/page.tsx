@@ -6,6 +6,7 @@ import { Logo } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { sair } from "./actions";
 import ListaPaginas from "./lista-paginas";
+import Analytics from "./analytics";
 
 export const metadata: Metadata = {
   title: "Dashboard — LINKFORGE",
@@ -79,6 +80,31 @@ export default async function DashboardPage() {
   const publicadas = lista.filter((page) => page.published).length;
   const rascunhos = total - publicadas;
   const primeiroNome = user.email?.split("@")[0] ?? "criador";
+
+  // Busca as visualizações das páginas deste usuário nos últimos 30 dias.
+  // A política RLS do Supabase também protege essa consulta.
+  let views: { page_id: string; viewed_at: string }[] = [];
+
+  if (lista.length > 0) {
+    const pageIds = lista.map((page) => page.id);
+
+    const dataLimite = new Date(
+      Date.now() - 30 * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    const { data: viewData, error: viewError } = await supabase
+      .from("page_views")
+      .select("page_id, viewed_at")
+      .in("page_id", pageIds)
+      .gte("viewed_at", dataLimite)
+      .order("viewed_at", { ascending: true });
+
+    if (viewError) {
+      console.error("Erro ao carregar Analytics:", viewError.message);
+    } else {
+      views = viewData ?? [];
+    }
+  }
 
   return (
     <div className="dashboard-shell relative min-h-screen overflow-hidden">
@@ -237,7 +263,6 @@ export default async function DashboardPage() {
               <div className="rounded-xl border border-violet-400/20 bg-violet-400/10 p-3 text-violet-300">
                 <Icon name="layers" />
               </div>
-
               <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/30">
                 Geral
               </span>
@@ -266,7 +291,6 @@ export default async function DashboardPage() {
               <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-emerald-300">
                 <Icon name="check" />
               </div>
-
               <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/30">
                 Ativas
               </span>
@@ -300,7 +324,6 @@ export default async function DashboardPage() {
               <div className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-amber-300">
                 <Icon name="file" />
               </div>
-
               <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/30">
                 Em andamento
               </span>
@@ -329,6 +352,9 @@ export default async function DashboardPage() {
             </div>
           </div>
         </section>
+
+        {/* Analytics conectado aos dados reais do Supabase */}
+        <Analytics pages={lista} views={views} />
 
         <section className="mt-14">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
