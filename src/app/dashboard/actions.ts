@@ -6,6 +6,61 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 
+type LinkItem = {
+  id: string;
+  title: string;
+  url: string;
+};
+
+function validarLinks(valor: unknown): LinkItem[] {
+  if (!Array.isArray(valor)) {
+    throw new Error("Lista de links inválida.");
+  }
+
+  if (valor.length > 30) {
+    throw new Error("Você pode adicionar no máximo 30 links.");
+  }
+
+  return valor.map((item) => {
+    if (
+      !item ||
+      typeof item !== "object" ||
+      typeof item.title !== "string" ||
+      typeof item.url !== "string"
+    ) {
+      throw new Error("Um dos links está inválido.");
+    }
+
+    const title = item.title.trim();
+    const urlText = item.url.trim();
+
+    if (!title || !urlText) {
+      throw new Error("Preencha o nome e o endereço de todos os links.");
+    }
+
+    let url: URL;
+
+    try {
+      url = new URL(urlText);
+    } catch {
+      throw new Error(`Endereço inválido: ${urlText}`);
+    }
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      throw new Error("Use apenas endereços HTTP ou HTTPS.");
+    }
+
+    return {
+      id:
+        typeof item.id === "string" && item.id.trim()
+          ? item.id
+          : randomUUID(),
+      title: title.slice(0, 80),
+      url: url.toString(),
+    };
+  });
+}
+
 async function registrarAtividade(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
@@ -118,6 +173,16 @@ export async function criarPagina(formData: FormData) {
     published: true,
   };
 
+  if (template === "links") {
+    pageData.links = [
+      {
+        id: randomUUID(),
+        title: "Meu link",
+        url: url.toString(),
+      },
+    ];
+  }
+
   if (description) pageData.description = description;
   if (imageUrl) pageData.image_url = imageUrl;
 
@@ -183,13 +248,7 @@ export async function excluirPagina(formData: FormData) {
     throw new Error("A página não foi excluída do banco de dados.");
   }
 
-  await registrarAtividade(
-    supabase,
-    user.id,
-    null,
-    pagina.title,
-    "deleted"
-  );
+  await registrarAtividade(supabase, user.id, null, pagina.title, "deleted");
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
@@ -290,6 +349,25 @@ export async function atualizarPagina(formData: FormData) {
     primary_color: primaryColor,
     button_style: buttonStyle,
   };
+
+  const linksRecebidos = formData.get("links");
+
+  if (typeof linksRecebidos === "string") {
+    let linksJson: unknown;
+
+    try {
+      linksJson = JSON.parse(linksRecebidos);
+    } catch {
+      throw new Error("Não foi possível ler a lista de links.");
+    }
+
+    const linksValidados = validarLinks(linksJson);
+    dados.links = linksValidados;
+
+    if (linksValidados.length > 0) {
+      dados.button_url = linksValidados[0].url;
+    }
+  }
 
   if (priceValue) {
     const price = Number(priceValue);
