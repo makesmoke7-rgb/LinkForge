@@ -362,10 +362,15 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
 
   return (
     <div className="relative mt-6 overflow-hidden rounded-3xl border border-purple-500/20 bg-[#090a10] text-white shadow-[0_20px_80px_rgba(0,0,0,0.45)] sm:mt-8">
-      <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-purple-700/10 blur-[100px]" />
-      <div className="pointer-events-none absolute -right-32 bottom-20 h-72 w-72 rounded-full bg-fuchsia-700/10 blur-[100px]" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 0% 15%, rgba(126,34,206,0.10), transparent 40%), radial-gradient(circle at 100% 85%, rgba(162,28,175,0.10), transparent 40%)",
+        }}
+      />
 
-      <header className="relative flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#10111a]/95 px-4 py-4 backdrop-blur-xl sm:px-6">
+      <header className="relative flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#10111a]/95 px-4 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-purple-400/30 bg-gradient-to-br from-purple-500/30 to-fuchsia-500/10 text-xl font-black text-purple-200 shadow-[0_0_25px_rgba(147,51,234,0.2)]">
             L
@@ -1136,10 +1141,13 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
             </div>
 
             <div className="relative flex min-h-[650px] w-full min-w-0 justify-center overflow-auto bg-[#08090e] p-3 sm:min-h-[800px] sm:p-6 lg:p-8">
-              <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute left-1/2 top-1/4 h-72 w-72 -translate-x-1/2 rounded-full bg-purple-700/15 blur-[100px]" />
-                <div className="absolute bottom-10 right-10 h-52 w-52 rounded-full bg-fuchsia-600/10 blur-[90px]" />
-              </div>
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(circle at 50% 25%, rgba(126,34,206,0.15), transparent 35%), radial-gradient(circle at 90% 90%, rgba(192,38,211,0.10), transparent 30%)",
+                }}
+              />
 
               <div
                 className="relative mx-auto w-full shrink-0 self-start overflow-hidden rounded-2xl border border-purple-400/20 shadow-[0_0_50px_rgba(147,51,234,0.12)] transition-all duration-300"
