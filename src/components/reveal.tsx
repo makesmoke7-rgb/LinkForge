@@ -1,8 +1,8 @@
+
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-// Anima a entrada do conteúdo ao rolar a página (leve: só IntersectionObserver + CSS).
 export function Reveal({
   children,
   delay = 0,
@@ -18,10 +18,15 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (!("IntersectionObserver" in window)) {
+
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
       setShown(true);
       return;
     }
+
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -29,8 +34,12 @@ export function Reveal({
           io.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      {
+        threshold: 0.08,
+        rootMargin: "0px 0px -35px 0px",
+      },
     );
+
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -39,7 +48,7 @@ export function Reveal({
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`reveal ${shown ? "is-in" : ""} ${className}`}
+      className={`reveal-premium ${shown ? "is-in" : ""} ${className}`}
     >
       {children}
     </div>
