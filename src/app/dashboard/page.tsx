@@ -13,10 +13,27 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+type Activity = {
+  id: string;
+  page_title: string;
+  action: string;
+  created_at: string;
+};
+
 function Icon({
   name,
 }: {
-  name: "layers" | "check" | "file" | "plus" | "arrow" | "sparkles";
+  name:
+    | "layers"
+    | "check"
+    | "file"
+    | "plus"
+    | "arrow"
+    | "sparkles"
+    | "clock"
+    | "edit"
+    | "globe"
+    | "trash";
 }) {
   const paths = {
     layers: (
@@ -41,6 +58,30 @@ function Icon({
         <path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z" />
       </>
     ),
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+    edit: (
+      <>
+        <path d="m16 4 4 4" />
+        <path d="M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" />
+      </>
+    ),
+    globe: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+      </>
+    ),
+    trash: (
+      <>
+        <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6" />
+        <path d="M10 11v5m4-5v5" />
+      </>
+    ),
   };
 
   return (
@@ -58,6 +99,48 @@ function Icon({
       {paths[name]}
     </svg>
   );
+}
+
+function activityInfo(action: string) {
+  const info: Record<string, { title: string; description: string; color: string; icon: "plus" | "edit" | "globe" | "trash" }> = {
+    created: {
+      title: "Página criada",
+      description: "Um novo modelo foi adicionado.",
+      color: "text-violet-300 bg-violet-400/10 border-violet-400/20",
+      icon: "plus",
+    },
+    edited: {
+      title: "Página editada",
+      description: "As informações da página foram atualizadas.",
+      color: "text-sky-300 bg-sky-400/10 border-sky-400/20",
+      icon: "edit",
+    },
+    published: {
+      title: "Página publicada",
+      description: "Sua página está disponível online.",
+      color: "text-emerald-300 bg-emerald-400/10 border-emerald-400/20",
+      icon: "globe",
+    },
+    unpublished: {
+      title: "Página despublicada",
+      description: "A página deixou de ficar disponível publicamente.",
+      color: "text-amber-300 bg-amber-400/10 border-amber-400/20",
+      icon: "globe",
+    },
+    deleted: {
+      title: "Página excluída",
+      description: "Uma página foi removida da sua conta.",
+      color: "text-rose-300 bg-rose-400/10 border-rose-400/20",
+      icon: "trash",
+    },
+  };
+
+  return info[action] ?? {
+    title: "Atividade registrada",
+    description: "Uma ação foi realizada na sua conta.",
+    color: "text-white/60 bg-white/5 border-white/10",
+    icon: "clock" as const,
+  };
 }
 
 export default async function DashboardPage() {
@@ -81,8 +164,6 @@ export default async function DashboardPage() {
   const rascunhos = total - publicadas;
   const primeiroNome = user.email?.split("@")[0] ?? "criador";
 
-  // Busca as visualizações das páginas deste usuário nos últimos 30 dias.
-  // A política RLS do Supabase também protege essa consulta.
   let views: { page_id: string; viewed_at: string }[] = [];
 
   if (lista.length > 0) {
@@ -105,6 +186,20 @@ export default async function DashboardPage() {
       views = viewData ?? [];
     }
   }
+
+  // Busca as últimas atividades do usuário autenticado.
+  const { data: activityData, error: activityError } = await supabase
+    .from("page_activity")
+    .select("id, page_title, action, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(8);
+
+  if (activityError) {
+    console.error("Erro ao carregar atividades:", activityError.message);
+  }
+
+  const activities: Activity[] = activityData ?? [];
 
   return (
     <div className="dashboard-shell relative min-h-screen overflow-hidden">
@@ -353,8 +448,111 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        {/* Analytics conectado aos dados reais do Supabase */}
         <Analytics pages={lista} views={views} />
+
+        {/* CENTRAL DE ATIVIDADES */}
+        <section className="mt-12">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.25em] text-violet-300/70">
+                <Icon name="clock" />
+                Registro da conta
+              </div>
+
+              <h2 className="font-display text-2xl font-semibold text-white md:text-3xl">
+                Central de <span className="text-forge">atividades</span>
+              </h2>
+
+              <p className="mt-2 text-sm text-white/45">
+                Acompanhe tudo o que acontece com suas páginas.
+              </p>
+            </div>
+
+            <div className="rounded-full border border-violet-400/15 bg-violet-400/[0.05] px-4 py-2 text-xs text-violet-200/70">
+              Últimas {activities.length} atividades
+            </div>
+          </div>
+
+          <div className="dash-card overflow-hidden rounded-3xl">
+            <div className="flex items-center justify-between border-b border-white/[0.06] px-6 py-5">
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Histórico recente
+                </h3>
+                <p className="mt-1 text-xs text-white/35">
+                  Eventos registrados na sua conta
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="text-[10px] font-medium text-emerald-300/80">
+                  Histórico ativo
+                </span>
+              </div>
+            </div>
+
+            {activities.length === 0 ? (
+              <div className="px-6 py-12 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-400/15 bg-violet-400/[0.06] text-violet-300">
+                  <Icon name="clock" />
+                </div>
+                <p className="mt-4 text-sm font-medium text-white/75">
+                  Nenhuma atividade registrada ainda.
+                </p>
+                <p className="mt-2 text-xs text-white/35">
+                  Suas próximas ações aparecerão aqui automaticamente.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-white/[0.05]">
+                {activities.map((activity) => {
+                  const info = activityInfo(activity.action);
+
+                  return (
+                    <div
+                      key={activity.id}
+                      className="flex items-center gap-4 px-5 py-4 transition hover:bg-white/[0.025] sm:px-6"
+                    >
+                      <div
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${info.color}`}
+                      >
+                        <Icon name={info.icon} />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <p className="text-sm font-semibold text-white/90">
+                            {info.title}
+                          </p>
+                          <span className="text-[10px] text-white/25">
+                            {new Date(activity.created_at).toLocaleString(
+                              "pt-BR",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              }
+                            )}
+                          </span>
+                        </div>
+
+                        <p className="mt-1 truncate text-xs text-white/45">
+                          {activity.page_title}
+                        </p>
+                      </div>
+
+                      <span className="hidden text-[10px] text-white/25 sm:block">
+                        {info.description}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
 
         <section className="mt-14">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
