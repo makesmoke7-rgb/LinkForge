@@ -42,13 +42,12 @@ export async function criarPagina(formData: FormData) {
     .maybeSingle();
 
   if (assinaturaError) {
-    redirect(
-      `/dashboard/criar?erro=assinatura&detalhe=${encodeURIComponent(assinaturaError.message)}`
-    );
+    redirect(`/dashboard/criar?erro=assinatura&detalhe=${encodeURIComponent(assinaturaError.message)}`);
   }
 
-  const planoId =
-    assinatura?.status === "active" ? assinatura.plan_id : "free";
+  const planoId = assinatura?.status === "active"
+    ? assinatura.plan_id
+    : "free";
 
   const { data: plano, error: planoError } = await supabase
     .from("plans")
@@ -57,9 +56,7 @@ export async function criarPagina(formData: FormData) {
     .maybeSingle();
 
   if (planoError || !plano) {
-    redirect(
-      `/dashboard/criar?erro=plano&detalhe=${encodeURIComponent(planoError?.message || "Plano não encontrado")}`
-    );
+    redirect(`/dashboard/criar?erro=plano&detalhe=${encodeURIComponent(planoError?.message || "Plano não encontrado")}`);
   }
 
   const { count, error: contagemError } = await supabase
@@ -68,9 +65,7 @@ export async function criarPagina(formData: FormData) {
     .eq("user_id", user.id);
 
   if (contagemError || count === null) {
-    redirect(
-      `/dashboard/criar?erro=contagem&detalhe=${encodeURIComponent(contagemError?.message || "Contagem nula")}`
-    );
+    redirect(`/dashboard/criar?erro=contagem&detalhe=${encodeURIComponent(contagemError?.message || "Contagem nula")}`);
   }
 
   if (count >= plano.page_limit) {
@@ -90,9 +85,7 @@ export async function criarPagina(formData: FormData) {
     ? templateValue
     : "product";
 
-  if (!title || !buttonUrl) {
-    redirect("/dashboard/criar?erro=campos");
-  }
+  if (!title || !buttonUrl) redirect("/dashboard/criar?erro=campos");
 
   let url: URL;
 
@@ -145,9 +138,7 @@ export async function criarPagina(formData: FormData) {
     .single();
 
   if (error || !novaPagina) {
-    redirect(
-      `/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(error?.message || "Erro ao criar página")}`
-    );
+    redirect(`/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(error?.message || "Erro ao criar página")}`);
   }
 
   await registrarAtividade(supabase, user.id, novaPagina.id, title, "created");
@@ -162,30 +153,46 @@ export async function excluirPagina(formData: FormData) {
 
   if (!user) redirect("/login");
 
-  const id = String(formData.get("id") || "");
+  const id = String(formData.get("id") || "").trim();
   if (!id) return;
 
   const { data: pagina, error: buscaError } = await supabase
     .from("pages")
-    .select("title")
+    .select("id, title")
     .eq("id", id)
     .eq("user_id", user.id)
-    .single();
+    .maybeSingle();
 
   if (buscaError || !pagina) {
     throw new Error("Não foi possível localizar a página.");
   }
 
-  const { error } = await supabase
+  const { data: excluida, error: exclusaoError } = await supabase
     .from("pages")
     .delete()
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("id")
+    .maybeSingle();
 
-  if (error) throw new Error("Não foi possível excluir a página.");
+  if (exclusaoError) {
+    throw new Error("Erro ao excluir página: " + exclusaoError.message);
+  }
 
-  await registrarAtividade(supabase, user.id, null, pagina.title, "deleted");
+  if (!excluida) {
+    throw new Error("A página não foi excluída do banco de dados.");
+  }
+
+  await registrarAtividade(
+    supabase,
+    user.id,
+    null,
+    pagina.title,
+    "deleted"
+  );
+
   revalidatePath("/dashboard");
+  redirect("/dashboard");
 }
 
 export async function alternarPublicacao(formData: FormData) {
