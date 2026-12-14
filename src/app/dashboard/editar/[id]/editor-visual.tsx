@@ -22,6 +22,73 @@ type Aba = "conteudo" | "design";
 type Device = "mobile" | "tablet" | "desktop";
 type Template = "product" | "services" | "portfolio" | "links";
 
+const modelos: Record<Template, {
+  nome: string;
+  titulo: string;
+  descricao: string;
+  imagem: string;
+  link: string;
+  linkDescricao: string;
+  botao: string;
+  placeholder: string;
+  tituloPreview: string;
+  descricaoPreview: string;
+  mostrarPreco: boolean;
+}> = {
+  product: {
+    nome: "Loja / Produto",
+    titulo: "Nome do produto",
+    descricao: "Descrição do produto",
+    imagem: "Imagem do produto",
+    link: "Link de compra",
+    linkDescricao: "WhatsApp ou checkout",
+    botao: "Comprar agora",
+    placeholder: "Descreva seu produto, seus benefícios e diferenciais...",
+    tituloPreview: "Nome do seu produto",
+    descricaoPreview: "A descrição do seu produto aparecerá aqui.",
+    mostrarPreco: true,
+  },
+  services: {
+    nome: "Serviços",
+    titulo: "Nome do profissional ou empresa",
+    descricao: "Apresentação dos serviços",
+    imagem: "Imagem de apresentação",
+    link: "Link para orçamento",
+    linkDescricao: "WhatsApp ou contato",
+    botao: "Solicitar orçamento",
+    placeholder: "Apresente seus serviços, sua experiência e como pode ajudar seus clientes...",
+    tituloPreview: "Nome do seu serviço",
+    descricaoPreview: "Apresente seus serviços e explique como você pode ajudar.",
+    mostrarPreco: true,
+  },
+  portfolio: {
+    nome: "Portfólio",
+    titulo: "Seu nome ou nome profissional",
+    descricao: "Sobre você e seu trabalho",
+    imagem: "Imagem de destaque",
+    link: "Link de contato",
+    linkDescricao: "WhatsApp ou contato profissional",
+    botao: "Entrar em contato",
+    placeholder: "Conte sobre sua trajetória, experiências, especialidades e trabalhos...",
+    tituloPreview: "Seu nome profissional",
+    descricaoPreview: "Mostre seu trabalho, sua experiência e seus projetos.",
+    mostrarPreco: false,
+  },
+  links: {
+    nome: "Página de links",
+    titulo: "Nome ou perfil",
+    descricao: "Pequena apresentação",
+    imagem: "Foto de perfil",
+    link: "Link principal",
+    linkDescricao: "Cole seu link principal",
+    botao: "Acessar link",
+    placeholder: "Escreva uma apresentação curta para seu perfil...",
+    tituloPreview: "Seu perfil",
+    descricaoPreview: "Seus links e informações em um só lugar.",
+    mostrarPreco: false,
+  },
+};
+
 export default function EditorVisual({ pagina }: { pagina: Pagina }) {
   const [aba, setAba] = useState<Aba>("conteudo");
   const [title, setTitle] = useState(pagina.title);
@@ -39,7 +106,6 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
   const [buttonStyle, setButtonStyle] = useState(
     pagina.button_style || "rounded"
   );
-
   const [device, setDevice] = useState<Device>("mobile");
 
   const templatesPermitidos: Template[] = [
@@ -55,56 +121,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
     ? (pagina.template as Template)
     : "product";
 
-  const configuracoes = {
-    product: {
-      nome: "Loja / Produto",
-      titulo: "Nome do produto",
-      preco: "Preço do produto",
-      imagem: "Imagem do produto",
-      link: "Link de compra",
-      linkDescricao: "WhatsApp ou checkout",
-      botao: "Comprar agora",
-      placeholder: "Descreva seu produto...",
-      tituloPreview: "Nome do seu produto",
-      descricaoPreview: "A descrição do seu produto aparecerá aqui.",
-    },
-    services: {
-      nome: "Serviços",
-      titulo: "Nome do serviço ou empresa",
-      preco: "Valor do serviço",
-      imagem: "Imagem de apresentação",
-      link: "Link de orçamento",
-      linkDescricao: "WhatsApp ou orçamento",
-      botao: "Solicitar orçamento",
-      placeholder: "Apresente seus serviços...",
-      tituloPreview: "Nome do seu serviço",
-      descricaoPreview: "Apresente seus serviços e explique como você pode ajudar.",
-    },
-    portfolio: {
-      nome: "Portfólio",
-      titulo: "Seu nome ou nome profissional",
-      preco: "Valor (opcional)",
-      imagem: "Imagem de destaque",
-      link: "Link de contato",
-      linkDescricao: "WhatsApp ou contato",
-      botao: "Entrar em contato",
-      placeholder: "Conte um pouco sobre seu trabalho...",
-      tituloPreview: "Seu nome profissional",
-      descricaoPreview: "Mostre seu trabalho, sua experiência e seus projetos.",
-    },
-    links: {
-      nome: "Página de links",
-      titulo: "Nome ou perfil",
-      preco: "Preço (opcional)",
-      imagem: "Foto ou imagem de perfil",
-      link: "Link principal",
-      linkDescricao: "Cole seu link principal",
-      botao: "Acessar link",
-      placeholder: "Escreva uma breve apresentação...",
-      tituloPreview: "Seu perfil",
-      descricaoPreview: "Seus links e informações em um só lugar.",
-    },
-  }[template];
+  const config = modelos[template];
 
   const buttonRadius =
     buttonStyle === "square"
@@ -140,14 +157,14 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
         borderRadius: buttonRadius,
       }}
     >
-      {configuracoes.botao}
+      {config.botao}
     </div>
   );
 
   const previewImage = imageUrl ? (
     <img
       src={imageUrl}
-      alt={title || configuracoes.nome}
+      alt={title || config.nome}
       className="max-h-[480px] w-full object-cover"
     />
   ) : (
@@ -166,7 +183,9 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
           </div>
           <div>
             <p className="text-sm font-semibold text-white">LINKFORGE</p>
-            <p className="text-xs text-white/40">Editor visual · {configuracoes.nome}</p>
+            <p className="text-xs text-white/40">
+              Editor visual · {config.nome}
+            </p>
           </div>
         </div>
 
@@ -225,18 +244,18 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
             <div className={aba === "conteudo" ? "block space-y-6" : "hidden"}>
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-purple-400">
-                  Informações
+                  {config.nome}
                 </p>
                 <h2 className="mt-2 text-lg font-semibold text-white">
                   Conteúdo da página
                 </h2>
                 <p className="mt-1 text-xs text-white/40">
-                  Modelo selecionado: {configuracoes.nome}
+                  Personalize as informações do seu modelo.
                 </p>
               </div>
 
               <label className={labelClass}>
-                {configuracoes.titulo}
+                {config.titulo}
                 <input
                   name="title"
                   required
@@ -244,31 +263,33 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className={inputClass}
-                  placeholder={configuracoes.tituloPreview}
+                  placeholder={config.tituloPreview}
                 />
               </label>
 
-              <label className={labelClass}>
-                {configuracoes.preco}
-                <div className="relative mt-2">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-white/40">
-                    R$
-                  </span>
-                  <input
-                    name="price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    className={`${inputClass} mt-0 pl-12`}
-                    placeholder="49.90"
-                  />
-                </div>
-              </label>
+              {config.mostrarPreco && (
+                <label className={labelClass}>
+                  {template === "services" ? "Valor ou orçamento (R$)" : "Preço (R$)"}
+                  <div className="relative mt-2">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-white/40">
+                      R$
+                    </span>
+                    <input
+                      name="price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      className={`${inputClass} mt-0 pl-12`}
+                      placeholder="49.90"
+                    />
+                  </div>
+                </label>
+              )}
 
               <label className={labelClass}>
-                Descrição
+                {config.descricao}
                 <textarea
                   name="description"
                   rows={5}
@@ -276,7 +297,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className={`${inputClass} resize-y`}
-                  placeholder={configuracoes.placeholder}
+                  placeholder={config.placeholder}
                 />
                 <span className="mt-1 block text-right text-xs text-white/30">
                   {description.length}/2000
@@ -285,7 +306,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
 
               <div className="border-t border-white/10 pt-5">
                 <h3 className="mb-4 text-sm font-semibold text-white">
-                  {configuracoes.imagem}
+                  {config.imagem}
                 </h3>
                 <ImageUploadEdit
                   initialImageUrl={pagina.image_url || ""}
@@ -295,10 +316,10 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
 
               <div className="border-t border-white/10 pt-5">
                 <h3 className="mb-4 text-sm font-semibold text-white">
-                  {configuracoes.link}
+                  {config.link}
                 </h3>
                 <label className={labelClass}>
-                  {configuracoes.linkDescricao}
+                  {config.linkDescricao}
                   <input
                     name="button_url"
                     type="url"
@@ -458,25 +479,18 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                 {template === "product" && (
                   <article className="mx-auto max-w-[650px] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-xl">
                     {previewImage}
-
                     <div className="space-y-5 p-6 sm:p-8">
                       <h1 className="break-words text-2xl font-bold text-white sm:text-3xl">
-                        {title || configuracoes.tituloPreview}
+                        {title || config.tituloPreview}
                       </h1>
-
                       <p className="whitespace-pre-wrap break-words text-sm leading-7 text-white/60">
-                        {description || configuracoes.descricaoPreview}
+                        {description || config.descricaoPreview}
                       </p>
-
                       {formattedPrice && (
-                        <p
-                          className="text-3xl font-extrabold"
-                          style={{ color: primaryColor }}
-                        >
+                        <p className="text-3xl font-extrabold" style={{ color: primaryColor }}>
                           {formattedPrice}
                         </p>
                       )}
-
                       {previewButton}
                     </div>
                   </article>
@@ -485,42 +499,25 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                 {template === "services" && (
                   <article className="mx-auto max-w-[750px] overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] shadow-xl">
                     <div className="px-6 py-10 text-center sm:px-12 sm:py-16">
-                      <p
-                        className="text-xs font-bold uppercase tracking-[0.3em]"
-                        style={{ color: primaryColor }}
-                      >
-                        Serviços profissionais
+                      <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: primaryColor }}>
+                        Atendimento profissional
                       </p>
-
                       <h1 className="mt-5 break-words text-3xl font-black text-white sm:text-5xl">
-                        {title || configuracoes.tituloPreview}
+                        {title || config.tituloPreview}
                       </h1>
-
                       <p className="mx-auto mt-5 max-w-xl whitespace-pre-wrap break-words text-sm leading-7 text-white/60 sm:text-base">
-                        {description || configuracoes.descricaoPreview}
+                        {description || config.descricaoPreview}
                       </p>
-
                       {imageUrl ? (
-                        <img
-                          src={imageUrl}
-                          alt={title || "Serviços"}
-                          className="mt-9 max-h-[400px] w-full rounded-2xl object-cover"
-                        />
+                        <img src={imageUrl} alt={title || "Serviços"} className="mt-9 max-h-[400px] w-full rounded-2xl object-cover" />
                       ) : (
-                        <div className="mt-9 flex h-56 items-center justify-center rounded-2xl bg-white/[0.04] text-4xl text-white/30">
-                          ▧
-                        </div>
+                        <div className="mt-9 flex h-56 items-center justify-center rounded-2xl bg-white/[0.04] text-4xl text-white/30">▧</div>
                       )}
-
                       {formattedPrice && (
-                        <p
-                          className="mt-8 text-2xl font-extrabold"
-                          style={{ color: primaryColor }}
-                        >
+                        <p className="mt-8 text-2xl font-extrabold" style={{ color: primaryColor }}>
                           A partir de {formattedPrice}
                         </p>
                       )}
-
                       <div className="mt-8">{previewButton}</div>
                     </div>
                   </article>
@@ -529,29 +526,20 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                 {template === "portfolio" && (
                   <article className="mx-auto max-w-[850px]">
                     <div className="py-8 sm:py-14">
-                      <p
-                        className="text-xs font-bold uppercase tracking-[0.3em]"
-                        style={{ color: primaryColor }}
-                      >
-                        Portfólio profissional
+                      <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: primaryColor }}>
+                        PORTFÓLIO
                       </p>
-
                       <h1 className="mt-5 break-words text-4xl font-black leading-tight text-white sm:text-6xl">
-                        {title || configuracoes.tituloPreview}
+                        {title || config.tituloPreview}
                       </h1>
-
                       <p className="mt-6 max-w-2xl whitespace-pre-wrap break-words text-base leading-8 text-white/60">
-                        {description || configuracoes.descricaoPreview}
+                        {description || config.descricaoPreview}
                       </p>
                     </div>
-
                     <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04]">
                       {previewImage}
                     </div>
-
-                    <div className="mt-8 max-w-sm">
-                      {previewButton}
-                    </div>
+                    <div className="mt-8 max-w-sm">{previewButton}</div>
                   </article>
                 )}
 
@@ -559,33 +547,17 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                   <article className="mx-auto max-w-[480px] rounded-3xl border border-white/10 bg-white/[0.04] px-6 py-10 text-center shadow-xl sm:px-10">
                     <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-white/10 bg-white/[0.05]">
                       {imageUrl ? (
-                        <img
-                          src={imageUrl}
-                          alt={title || "Perfil"}
-                          className="h-full w-full object-cover"
-                        />
+                        <img src={imageUrl} alt={title || "Perfil"} className="h-full w-full object-cover" />
                       ) : (
                         <span className="text-4xl text-white/30">👤</span>
                       )}
                     </div>
-
                     <h1 className="mt-6 break-words text-2xl font-bold text-white sm:text-3xl">
-                      {title || configuracoes.tituloPreview}
+                      {title || config.tituloPreview}
                     </h1>
-
                     <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-white/60">
-                      {description || configuracoes.descricaoPreview}
+                      {description || config.descricaoPreview}
                     </p>
-
-                    {formattedPrice && (
-                      <p
-                        className="mt-5 text-xl font-extrabold"
-                        style={{ color: primaryColor }}
-                      >
-                        {formattedPrice}
-                      </p>
-                    )}
-
                     <div className="mt-8">{previewButton}</div>
                   </article>
                 )}
