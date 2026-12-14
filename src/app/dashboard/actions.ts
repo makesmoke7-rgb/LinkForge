@@ -13,18 +13,14 @@ async function registrarAtividade(
   pageTitle: string,
   action: "created" | "edited" | "published" | "unpublished" | "deleted"
 ) {
-  const { error } = await supabase
-    .from("page_activity")
-    .insert({
-      user_id: userId,
-      page_id: pageId,
-      page_title: pageTitle,
-      action,
-    });
+  const { error } = await supabase.from("page_activity").insert({
+    user_id: userId,
+    page_id: pageId,
+    page_title: pageTitle,
+    action,
+  });
 
-  if (error) {
-    console.error("Erro ao registrar atividade:", error.message);
-  }
+  if (error) console.error("Erro ao registrar atividade:", error.message);
 }
 
 export async function sair() {
@@ -39,7 +35,6 @@ export async function criarPagina(formData: FormData) {
 
   if (!user) redirect("/login");
 
-  // Consultar assinatura do usuário
   const { data: assinatura, error: assinaturaError } = await supabase
     .from("user_subscriptions")
     .select("plan_id, status")
@@ -47,36 +42,37 @@ export async function criarPagina(formData: FormData) {
     .maybeSingle();
 
   if (assinaturaError) {
-    redirect("/dashboard/criar?erro=plano");
+    redirect(
+      `/dashboard/criar?erro=assinatura&detalhe=${encodeURIComponent(assinaturaError.message)}`
+    );
   }
 
   const planoId =
-    assinatura?.status === "active"
-      ? assinatura.plan_id
-      : "free";
+    assinatura?.status === "active" ? assinatura.plan_id : "free";
 
-  // Buscar limite do plano
   const { data: plano, error: planoError } = await supabase
     .from("plans")
     .select("page_limit")
     .eq("id", planoId)
-    .single();
+    .maybeSingle();
 
   if (planoError || !plano) {
-    redirect("/dashboard/criar?erro=plano");
+    redirect(
+      `/dashboard/criar?erro=plano&detalhe=${encodeURIComponent(planoError?.message || "Plano não encontrado")}`
+    );
   }
 
-  // Contar páginas do usuário
   const { count, error: contagemError } = await supabase
     .from("pages")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id);
 
   if (contagemError || count === null) {
-    redirect("/dashboard/criar?erro=limite");
+    redirect(
+      `/dashboard/criar?erro=contagem&detalhe=${encodeURIComponent(contagemError?.message || "Contagem nula")}`
+    );
   }
 
-  // Impedir criação acima do limite
   if (count >= plano.page_limit) {
     redirect("/dashboard/criar?erro=limite");
   }
@@ -154,13 +150,7 @@ export async function criarPagina(formData: FormData) {
     );
   }
 
-  await registrarAtividade(
-    supabase,
-    user.id,
-    novaPagina.id,
-    title,
-    "created"
-  );
+  await registrarAtividade(supabase, user.id, novaPagina.id, title, "created");
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
@@ -173,7 +163,6 @@ export async function excluirPagina(formData: FormData) {
   if (!user) redirect("/login");
 
   const id = String(formData.get("id") || "");
-
   if (!id) return;
 
   const { data: pagina, error: buscaError } = await supabase
@@ -193,18 +182,9 @@ export async function excluirPagina(formData: FormData) {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) {
-    throw new Error("Não foi possível excluir a página.");
-  }
+  if (error) throw new Error("Não foi possível excluir a página.");
 
-  await registrarAtividade(
-    supabase,
-    user.id,
-    null,
-    pagina.title,
-    "deleted"
-  );
-
+  await registrarAtividade(supabase, user.id, null, pagina.title, "deleted");
   revalidatePath("/dashboard");
 }
 
@@ -215,7 +195,6 @@ export async function alternarPublicacao(formData: FormData) {
   if (!user) redirect("/login");
 
   const id = String(formData.get("id") || "");
-
   if (!id) return;
 
   const { data: pagina, error: buscaError } = await supabase
@@ -237,9 +216,7 @@ export async function alternarPublicacao(formData: FormData) {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) {
-    throw new Error("Não foi possível atualizar a publicação.");
-  }
+  if (error) throw new Error("Não foi possível atualizar a publicação.");
 
   await registrarAtividade(
     supabase,
@@ -325,21 +302,10 @@ export async function atualizarPagina(formData: FormData) {
     .select("id, slug")
     .maybeSingle();
 
-  if (error) {
-    throw new Error("Erro ao salvar: " + error.message);
-  }
+  if (error) throw new Error("Erro ao salvar: " + error.message);
+  if (!data) throw new Error("Nenhuma página foi atualizada.");
 
-  if (!data) {
-    throw new Error("Nenhuma página foi atualizada.");
-  }
-
-  await registrarAtividade(
-    supabase,
-    user.id,
-    id,
-    title,
-    "edited"
-  );
+  await registrarAtividade(supabase, user.id, id, title, "edited");
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/editar/" + id);
