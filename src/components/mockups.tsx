@@ -1,33 +1,63 @@
+
 import type { ReactNode } from "react";
 import { Icon } from "./ui";
 
 export type Variant = "cafe" | "vela" | "treino";
 
-/* Ilustrações simples dos produtos (SVG, sem imagens externas) */
+/* Produtos ilustrados com mais profundidade e acabamento */
+
 const ArtCafe = (
-  <svg viewBox="0 0 120 120" className="h-24 w-24">
-    <ellipse cx="60" cy="100" rx="40" ry="7" fill="#ffb347" opacity=".25" />
-    <path d="M30 50h56v20a28 28 0 0 1-28 28 28 28 0 0 1-28-28z" fill="#ffb347" />
-    <path d="M86 56h6a9 9 0 0 1 0 18h-8" fill="none" stroke="#ffb347" strokeWidth="5" strokeLinecap="round" />
-    <path d="M44 38c-5-6 5-10 0-16M60 38c-5-6 5-10 0-16M76 38c-5-6 5-10 0-16" fill="none" stroke="#ffe2b0" strokeWidth="3" strokeLinecap="round" opacity=".7" />
+  <svg viewBox="0 0 240 180" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
+    <ellipse cx="120" cy="151" rx="67" ry="10" fill="#000" opacity=".3" />
+    <ellipse cx="120" cy="140" rx="52" ry="9" fill="#d89b54" opacity=".45" />
+    <path d="M72 65h96v59c0 17-14 29-31 29h-34c-17 0-31-12-31-29z" fill="#b66c35" />
+    <path d="M168 78h12c17 0 22 31 3 39h-15" fill="none" stroke="#d99a5b" strokeWidth="12" strokeLinecap="round" />
+    <path d="M79 72h82v49c0 15-11 25-27 25h-28c-16 0-27-10-27-25z" fill="#f0c18a" />
+    <ellipse cx="120" cy="72" rx="41" ry="10" fill="#fff0d9" />
+    <ellipse cx="120" cy="73" rx="33" ry="6" fill="#63371f" />
+    <ellipse cx="120" cy="73" rx="22" ry="3.5" fill="#a66b3e" />
+    <path d="M94 43c-9-12 9-16 1-29M120 42c-9-12 9-16 1-29M146 43c-9-12 9-16 1-29" fill="none" stroke="#fff0d9" strokeWidth="4" strokeLinecap="round" opacity=".7" />
+    <path d="M90 105h60" stroke="#8c4b26" strokeWidth="2" opacity=".45" />
+    <text x="120" y="119" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#693c24" letterSpacing="2">AURORA</text>
+    <text x="120" y="131" textAnchor="middle" fontSize="6" fill="#693c24" letterSpacing="1.5">CAFÉ ESPECIAL</text>
+    <circle cx="53" cy="137" r="7" fill="#d9a16a" />
+    <circle cx="187" cy="132" r="5" fill="#e8bd87" />
+    <circle cx="195" cy="144" r="3" fill="#d9a16a" />
   </svg>
 );
+
 const ArtVela = (
-  <svg viewBox="0 0 120 120" className="h-24 w-24">
-    <rect x="38" y="52" width="44" height="52" rx="8" fill="#c98a4b" />
-    <rect x="38" y="52" width="44" height="14" rx="7" fill="#e3b078" />
-    <path d="M60 24c9 9 9 18 0 24-9-6-9-15 0-24z" fill="#f2a33a" />
-    <path d="M60 36c4 4 4 8 0 11-4-3-4-7 0-11z" fill="#ffe1a0" />
-    <path d="M60 48v6" stroke="#2a2420" strokeWidth="2" />
+  <svg viewBox="0 0 240 180" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
+    <ellipse cx="120" cy="151" rx="54" ry="9" fill="#8e6848" opacity=".22" />
+    <path d="M115 45c-20-22 4-34 7-46 16 18 21 34 7 48-4 4-10 4-14-2z" fill="#d98737" />
+    <path d="M121 44c-9-11 2-18 5-25 8 13 8 21 1 27-2 2-4 1-6-2z" fill="#ffe3a4" />
+    <rect x="76" y="65" width="88" height="83" rx="15" fill="#b77b4e" />
+    <path d="M76 78c0-8 7-13 15-13h58c8 0 15 5 15 13v9H76z" fill="#d9a578" />
+    <rect x="84" y="91" width="72" height="45" rx="5" fill="#ead7bd" />
+    <text x="120" y="108" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#71513b" letterSpacing="2">STUDIO</text>
+    <text x="120" y="120" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#71513b" letterSpacing="1">LUME</text>
+    <path d="M93 128h54" stroke="#b28b69" strokeWidth="1" />
+    <path d="M88 72h64" stroke="#f4d5b3" strokeWidth="2" opacity=".7" />
+    <path d="M87 82v49" stroke="#f8d9b8" strokeWidth="2" opacity=".25" />
+    <circle cx="65" cy="132" r="4" fill="#d5a16d" opacity=".7" />
+    <circle cx="178" cy="125" r="6" fill="#d5a16d" opacity=".55" />
   </svg>
 );
+
 const ArtTreino = (
-  <svg viewBox="0 0 120 120" className="h-24 w-24">
-    <rect x="14" y="48" width="12" height="24" rx="4" fill="#c6ff3d" />
-    <rect x="28" y="40" width="14" height="40" rx="5" fill="#c6ff3d" />
-    <rect x="42" y="56" width="36" height="8" rx="4" fill="#8aa0c8" />
-    <rect x="78" y="40" width="14" height="40" rx="5" fill="#c6ff3d" />
-    <rect x="94" y="48" width="12" height="24" rx="4" fill="#c6ff3d" />
+  <svg viewBox="0 0 240 180" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
+    <ellipse cx="120" cy="148" rx="79" ry="10" fill="#000" opacity=".3" />
+    <path d="M43 111 83 42l28 16-40 69z" fill="#c6ff3d" opacity=".12" />
+    <path d="M198 62 157 132l-28-16 41-70z" fill="#c6ff3d" opacity=".12" />
+    <rect x="41" y="75" width="19" height="47" rx="6" fill="#c6ff3d" />
+    <rect x="61" y="61" width="20" height="75" rx="6" fill="#a8e52d" />
+    <rect x="80" y="91" width="80" height="13" rx="6" fill="#d5e2f1" />
+    <rect x="159" y="61" width="20" height="75" rx="6" fill="#a8e52d" />
+    <rect x="180" y="75" width="19" height="47" rx="6" fill="#c6ff3d" />
+    <path d="M48 82h5v32h-5zM68 68h5v60h-5zM166 68h5v60h-5zM186 82h5v32h-5z" fill="#fff" opacity=".25" />
+    <text x="120" y="37" textAnchor="middle" fontSize="10" fill="#c6ff3d" fontWeight="bold" letterSpacing="4">FITPRO</text>
+    <path d="M94 126h52" stroke="#c6ff3d" strokeWidth="2" opacity=".7" />
+    <circle cx="120" cy="126" r="3" fill="#c6ff3d" />
   </svg>
 );
 
@@ -53,14 +83,14 @@ interface Theme {
 const THEMES: Record<Variant, Theme> = {
   cafe: {
     brand: "Aurora Café",
-    url: "linkforge.app/aurora",
-    bg: "linear-gradient(180deg,#1d130e,#120b08)",
+    url: "auroracafe.com.br",
+    bg: "linear-gradient(160deg,#24170f,#100b08)",
     fg: "#fff4e6",
     muted: "rgb(255 244 230 / .62)",
     accent: "#ffb347",
     accentFg: "#2a1606",
-    artBg: "radial-gradient(circle at 50% 40%,#5a3418,#24140b 72%)",
-    artRadius: "1rem",
+    artBg: "radial-gradient(ellipse at 50% 45%,#80502c,#352012 72%)",
+    artRadius: "1.2rem",
     radius: "999px",
     name: "Café Especial Serra Azul",
     meta: "Torra média · 250 g",
@@ -71,15 +101,15 @@ const THEMES: Record<Variant, Theme> = {
   },
   vela: {
     brand: "Studio Lume",
-    url: "linkforge.app/lume",
-    bg: "linear-gradient(180deg,#f7f2ea,#ece3d6)",
+    url: "studiolume.com.br",
+    bg: "linear-gradient(160deg,#faf5ed,#e9dfd1)",
     fg: "#2a2420",
     muted: "rgb(42 36 32 / .62)",
     accent: "#2a2420",
     accentFg: "#f7f2ea",
-    artBg: "linear-gradient(180deg,#f3d9b8,#e9bf8f)",
-    artRadius: "5rem 5rem 0.75rem 0.75rem",
-    radius: "0.6rem",
+    artBg: "radial-gradient(ellipse at 50% 45%,#f6dfc3,#d6b18b)",
+    artRadius: "1.2rem",
+    radius: "0.7rem",
     name: "Vela Aromática Âmbar",
     meta: "Cera vegetal · 220 g",
     desc: "Pavio de algodão e cerca de 40 horas de queima, feita à mão.",
@@ -89,15 +119,15 @@ const THEMES: Record<Variant, Theme> = {
   },
   treino: {
     brand: "FitPro Coach",
-    url: "linkforge.app/fitpro",
-    bg: "linear-gradient(180deg,#0d1226,#080b17)",
+    url: "fitpro.com.br",
+    bg: "linear-gradient(160deg,#111a36,#070b18)",
     fg: "#f2f6ff",
     muted: "rgb(242 246 255 / .6)",
     accent: "#c6ff3d",
     accentFg: "#0b1200",
-    artBg: "linear-gradient(135deg,#1b2a5a,#0c1330)",
-    artRadius: "0.35rem",
-    radius: "0.3rem",
+    artBg: "radial-gradient(ellipse at 50% 45%,#283e6b,#0b1530)",
+    artRadius: "1.2rem",
+    radius: "0.4rem",
     name: "Plano de Treino 12 Semanas",
     meta: "Treinos em casa · vídeo-aulas",
     desc: "Rotina completa com acompanhamento e ajustes semanais.",
@@ -107,85 +137,166 @@ const THEMES: Record<Variant, Theme> = {
   },
 };
 
-/** Tela de página de vendas (decorativa, por isso aria-hidden). */
+/** Página demonstrativa com acabamento de dispositivo premium. */
 export function Phone({ variant, loading = false }: { variant: Variant; loading?: boolean }) {
   const t = THEMES[variant];
+
   return (
     <div
       aria-hidden="true"
-      className="relative w-[230px] rounded-[2.4rem] border border-white/15 bg-[#050507] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]"
+      className="group relative w-[230px] rounded-[2.5rem] border border-white/20 bg-[#09090d] p-[7px] shadow-[0_35px_90px_-28px_rgba(0,0,0,.95)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_45px_100px_-28px_rgba(139,92,246,.3)]"
     >
-      <div className="relative overflow-hidden rounded-[1.9rem]" style={{ background: t.bg, color: t.fg }}>
-        <div className="absolute left-1/2 top-2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-black/85" />
+      <div
+        className="relative overflow-hidden rounded-[2rem]"
+        style={{ background: t.bg, color: t.fg }}
+      >
+        <div className="absolute left-1/2 top-2 z-20 h-[17px] w-[68px] -translate-x-1/2 rounded-full border border-white/10 bg-black" />
+
         <div className="px-3.5 pt-8">
-          <div className="flex items-center justify-between rounded-full px-2.5 py-1 text-[8px]" style={{ background: "rgb(128 128 128 / .16)", color: t.muted }}>
+          <div
+            className="flex items-center justify-between rounded-full border border-white/5 px-2.5 py-1.5 text-[8px]"
+            style={{ background: "rgb(128 128 128 / .12)", color: t.muted }}
+          >
             <span className="truncate">{t.url}</span>
             <span>•••</span>
           </div>
+
           {loading && (
-            <div className="mt-1 h-0.5 overflow-hidden rounded" style={{ background: "rgb(128 128 128 / .2)" }}>
+            <div className="mt-1 h-[2px] overflow-hidden rounded-full bg-white/10">
               <div className="animate-load h-full w-1/3" style={{ background: t.accent }} />
             </div>
           )}
         </div>
-        <div className="px-3.5 pb-4 pt-3">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.18em]" style={{ color: variant === "vela" ? t.muted : t.accent }}>
-            {t.brand}
-          </p>
-          <div className="mt-2 flex h-[132px] items-center justify-center" style={{ background: t.artBg, borderRadius: t.artRadius }}>
-            {t.art}
+
+        <div className="px-3.5 pb-4 pt-4">
+          <div className="flex items-center justify-between">
+            <p
+              className="text-[9px] font-bold uppercase tracking-[0.18em]"
+              style={{ color: variant === "vela" ? t.muted : t.accent }}
+            >
+              {t.brand}
+            </p>
+            <span className="text-[8px] opacity-50">MENU ☰</span>
           </div>
-          <p className="mt-3 font-display text-[15px] font-semibold leading-tight">{t.name}</p>
-          <p className="mt-0.5 text-[10px]" style={{ color: t.muted }}>{t.meta}</p>
-          <p className="mt-2 text-[10.5px] leading-snug" style={{ color: t.muted }}>{t.desc}</p>
-          <p className="mt-3 font-display text-[22px] font-semibold">{t.price}</p>
-          <div className="mt-2.5 flex h-9 items-center justify-center text-[11px] font-semibold" style={{ background: t.accent, color: t.accentFg, borderRadius: t.radius }}>
+
+          <div
+            className="relative mt-3 flex h-[145px] items-center justify-center overflow-hidden border border-black/5 shadow-inner"
+            style={{ background: t.artBg, borderRadius: t.artRadius }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/20" />
+            <div className="relative z-10 h-full w-full p-2 transition duration-700 group-hover:scale-105">
+              {t.art}
+            </div>
+            <span className="absolute bottom-2 right-2 rounded-full border border-white/15 bg-black/20 px-2 py-1 text-[7px] text-white/80 backdrop-blur-sm">
+              DESTAQUE
+            </span>
+          </div>
+
+          <p className="mt-4 font-display text-[15px] font-bold leading-tight">
+            {t.name}
+          </p>
+          <p className="mt-1 text-[9px]" style={{ color: t.muted }}>
+            {t.meta}
+          </p>
+          <p className="mt-2 text-[10px] leading-relaxed" style={{ color: t.muted }}>
+            {t.desc}
+          </p>
+
+          <div className="mt-3 flex items-end justify-between">
+            <div>
+              <p className="text-[8px] opacity-50">PREÇO ESPECIAL</p>
+              <p className="mt-0.5 font-display text-[22px] font-bold">{t.price}</p>
+            </div>
+            <span className="mb-1 text-[8px] opacity-60">★★★★★</span>
+          </div>
+
+          <div
+            className="mt-3 flex h-9 items-center justify-center text-[10px] font-bold shadow-lg transition duration-300 group-hover:brightness-110"
+            style={{
+              background: t.accent,
+              color: t.accentFg,
+              borderRadius: t.radius,
+            }}
+          >
             {t.buy}
           </div>
-          <div className="mt-2 flex h-9 items-center justify-center gap-1.5 text-[11px] font-semibold" style={{ background: "#25D366", color: "#04210f", borderRadius: t.radius }}>
-            <Icon name="chat" className="h-3.5 w-3.5" /> Falar no WhatsApp
+
+          <div className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] text-[10px] font-bold text-[#04210f]">
+            <Icon name="chat" className="h-3.5 w-3.5" />
+            Falar no WhatsApp
           </div>
+          <p className="mt-3 text-center text-[7px] opacity-35">PÁGINA DEMONSTRATIVA</p>
         </div>
       </div>
-      <div className="pointer-events-none absolute inset-0 rounded-[2.4rem] bg-[linear-gradient(115deg,rgba(255,255,255,0.14),transparent_35%)]" />
+
+      <div className="pointer-events-none absolute inset-0 rounded-[2.5rem] bg-[linear-gradient(115deg,rgba(255,255,255,0.18),transparent_28%,transparent_75%,rgba(255,255,255,0.04))]" />
+      <div className="pointer-events-none absolute -inset-px rounded-[2.5rem] border border-white/10" />
     </div>
   );
 }
 
 function Chip({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <div className={`absolute z-20 hidden items-center gap-2 rounded-2xl border border-white/10 bg-ink-2/85 px-3 py-2 text-xs text-white/85 shadow-xl backdrop-blur-md md:flex ${className}`}>
+    <div
+      className={`absolute z-20 hidden items-center gap-2 rounded-2xl border border-white/10 bg-[#151020]/85 px-3 py-2.5 text-xs text-white/85 shadow-[0_15px_45px_rgba(0,0,0,.35)] backdrop-blur-xl md:flex ${className}`}
+    >
       {children}
     </div>
   );
 }
 
-/** Palco 3D do hero: três telas em leque, flutuando, com elementos de interface ao redor. */
+/** Palco principal com profundidade, luzes e telas em perspectiva. */
 export function HeroStage() {
   return (
-    <div className="relative mx-auto h-[560px] w-full max-w-[600px] sm:h-[590px]" aria-hidden="true">
-      <div className="ring animate-orbit absolute left-1/2 top-1/2 hidden h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 opacity-70 md:block" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(255 122 89 / .22), transparent)" }} />
+    <div
+      className="relative mx-auto h-[560px] w-full max-w-[600px] sm:h-[590px]"
+      aria-hidden="true"
+    >
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,.2),rgba(139,92,246,.04)_48%,transparent_72%)]" />
 
-      <div className="absolute left-0 top-16 z-0 hidden sm:block [transform:perspective(1100px)_rotateY(24deg)_rotateZ(-5deg)_scale(0.92)]">
-        <div className="animate-float-rev"><Phone variant="vela" /></div>
+      <div className="ring animate-orbit absolute left-1/2 top-1/2 hidden h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 opacity-60 md:block" />
+
+      <div className="absolute left-1/2 top-1/2 hidden h-[350px] w-[350px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-violet-300/10 md:block" />
+
+      <div className="absolute left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/10 blur-[70px]" />
+
+      <div className="absolute left-0 top-16 z-0 hidden sm:block [transform:perspective(1100px)_rotateY(24deg)_rotateZ(-5deg)_scale(.88)]">
+        <div className="animate-float-rev">
+          <Phone variant="vela" />
+        </div>
       </div>
-      <div className="absolute right-0 top-16 z-0 hidden sm:block [transform:perspective(1100px)_rotateY(-24deg)_rotateZ(5deg)_scale(0.92)]">
-        <div className="animate-float-rev [animation-delay:-3s]"><Phone variant="treino" /></div>
+
+      <div className="absolute right-0 top-16 z-0 hidden sm:block [transform:perspective(1100px)_rotateY(-24deg)_rotateZ(5deg)_scale(.88)]">
+        <div className="animate-float-rev [animation-delay:-3s]">
+          <Phone variant="treino" />
+        </div>
       </div>
-      <div className="absolute left-1/2 top-3 z-10 -ml-[115px]">
-        <div className="animate-float"><Phone variant="cafe" loading /></div>
+
+      <div className="absolute left-1/2 top-3 z-10 -ml-[115px] [transform:perspective(1200px)_rotateY(-5deg)]">
+        <div className="animate-float">
+          <Phone variant="cafe" loading />
+        </div>
       </div>
+
+      <div className="pointer-events-none absolute left-1/2 top-[82%] h-10 w-[290px] -translate-x-1/2 rounded-full bg-violet-500/20 blur-2xl" />
 
       <Chip className="animate-float right-0 top-6">
-        <span className="h-2 w-2 rounded-full bg-aqua" /> Página publicada
+        <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]" />
+        Página publicada
       </Chip>
+
       <Chip className="animate-float-rev bottom-24 left-0">
-        <Icon name="chat" className="h-4 w-4 text-[#25D366]" /> Novo clique no WhatsApp
+        <Icon name="chat" className="h-4 w-4 text-[#25D366]" />
+        WhatsApp conectado
       </Chip>
-      <Chip className="animate-float [animation-delay:-2s] bottom-10 right-2">
-        <Icon name="chart" className="h-4 w-4 text-gold" /> 128 visitas hoje
+
+      <Chip className="animate-float bottom-10 right-2 [animation-delay:-2s]">
+        <Icon name="chart" className="h-4 w-4 text-violet-300" />
+        Acompanhe seus resultados
       </Chip>
+
+      <div className="absolute left-[13%] top-[42%] hidden h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_20px_5px_rgba(167,139,250,.55)] md:block" />
+      <div className="absolute right-[13%] top-[62%] hidden h-1.5 w-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_18px_5px_rgba(232,121,249,.5)] md:block" />
     </div>
   );
 }
