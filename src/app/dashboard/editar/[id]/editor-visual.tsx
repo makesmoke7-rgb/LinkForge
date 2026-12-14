@@ -5,6 +5,12 @@ import { useState } from "react";
 import { atualizarPagina } from "../../actions";
 import ImageUploadEdit from "./image-upload-edit";
 
+type LinkItem = {
+  id: string;
+  title: string;
+  url: string;
+};
+
 type Pagina = {
   id: string;
   title: string;
@@ -16,6 +22,7 @@ type Pagina = {
   primary_color: string | null;
   button_style: string | null;
   template?: string | null;
+  links?: LinkItem[] | null;
 };
 
 type Aba = "conteudo" | "design";
@@ -79,8 +86,8 @@ const modelos: Record<Template, {
     titulo: "Nome ou perfil",
     descricao: "Pequena apresentação",
     imagem: "Foto de perfil",
-    link: "Link principal",
-    linkDescricao: "Cole seu link principal",
+    link: "Seus links",
+    linkDescricao: "Adicione seus principais canais",
     botao: "Acessar link",
     placeholder: "Escreva uma apresentação curta para seu perfil...",
     tituloPreview: "Seu perfil",
@@ -96,6 +103,18 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
   const [price, setPrice] = useState(pagina.price?.toString() || "");
   const [buttonUrl, setButtonUrl] = useState(pagina.button_url || "");
   const [imageUrl, setImageUrl] = useState(pagina.image_url || "");
+
+  const [links, setLinks] = useState<LinkItem[]>(() => {
+    if (pagina.links && pagina.links.length > 0) {
+      return pagina.links;
+    }
+
+    return [{
+      id: "principal",
+      title: "Meu link",
+      url: pagina.button_url || "",
+    }];
+  });
 
   const [backgroundColor, setBackgroundColor] = useState(
     pagina.background_color || "#08090d"
@@ -148,6 +167,37 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
           currency: "BRL",
         })
       : "";
+
+  const primeiroLink = links[0]?.url || buttonUrl;
+
+  function adicionarLink() {
+    if (links.length >= 30) return;
+
+    setLinks((atuais) => [
+      ...atuais,
+      {
+        id: crypto.randomUUID(),
+        title: "",
+        url: "",
+      },
+    ]);
+  }
+
+  function atualizarLink(
+    id: string,
+    campo: "title" | "url",
+    valor: string
+  ) {
+    setLinks((atuais) =>
+      atuais.map((link) =>
+        link.id === id ? { ...link, [campo]: valor } : link
+      )
+    );
+  }
+
+  function excluirLink(id: string) {
+    setLinks((atuais) => atuais.filter((link) => link.id !== id));
+  }
 
   const previewButton = (
     <div
@@ -241,6 +291,21 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
             <input type="hidden" name="id" value={pagina.id} />
             <input type="hidden" name="image_url" value={imageUrl} />
 
+            {template === "links" ? (
+              <>
+                <input
+                  type="hidden"
+                  name="links"
+                  value={JSON.stringify(links)}
+                />
+                <input
+                  type="hidden"
+                  name="button_url"
+                  value={primeiroLink}
+                />
+              </>
+            ) : null}
+
             <div className={aba === "conteudo" ? "block space-y-6" : "hidden"}>
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-purple-400">
@@ -314,23 +379,108 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                 />
               </div>
 
-              <div className="border-t border-white/10 pt-5">
-                <h3 className="mb-4 text-sm font-semibold text-white">
-                  {config.link}
-                </h3>
-                <label className={labelClass}>
-                  {config.linkDescricao}
-                  <input
-                    name="button_url"
-                    type="url"
-                    required
-                    value={buttonUrl}
-                    onChange={(e) => setButtonUrl(e.target.value)}
-                    className={inputClass}
-                    placeholder="https://..."
-                  />
-                </label>
-              </div>
+              {template === "links" ? (
+                <div className="border-t border-white/10 pt-5">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">
+                        Seus links
+                      </h3>
+                      <p className="mt-1 text-xs text-white/40">
+                        Adicione Instagram, WhatsApp, TikTok e outros.
+                      </p>
+                    </div>
+                    <span className="rounded-lg bg-purple-500/10 px-3 py-1.5 text-xs font-bold text-purple-300">
+                      {links.length}/30
+                    </span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {links.map((link, index) => (
+                      <div
+                        key={link.id}
+                        className="rounded-2xl border border-white/10 bg-[#0c0d14] p-4"
+                      >
+                        <div className="mb-3 flex items-center justify-between">
+                          <span className="text-xs font-bold uppercase tracking-wider text-purple-300">
+                            Link {index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => excluirLink(link.id)}
+                            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-400 transition hover:bg-red-500/10"
+                          >
+                            Excluir
+                          </button>
+                        </div>
+
+                        <label className={labelClass}>
+                          Nome do botão
+                          <input
+                            type="text"
+                            required
+                            maxLength={60}
+                            value={link.title}
+                            onChange={(e) =>
+                              atualizarLink(link.id, "title", e.target.value)
+                            }
+                            className={inputClass}
+                            placeholder="Ex.: Instagram"
+                          />
+                        </label>
+
+                        <label className={`${labelClass} mt-4`}>
+                          Endereço do link
+                          <input
+                            type="url"
+                            required
+                            value={link.url}
+                            onChange={(e) =>
+                              atualizarLink(link.id, "url", e.target.value)
+                            }
+                            className={inputClass}
+                            placeholder="https://..."
+                          />
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={adicionarLink}
+                    disabled={links.length >= 30}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-purple-500/40 bg-purple-500/[0.06] px-4 py-4 text-sm font-bold text-purple-300 transition hover:border-purple-400 hover:bg-purple-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <span className="text-lg">+</span>
+                    Adicionar novo link
+                  </button>
+
+                  {links.length === 0 && (
+                    <p className="mt-3 text-center text-xs text-amber-300/80">
+                      Adicione pelo menos um link para salvar sua página.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="border-t border-white/10 pt-5">
+                  <h3 className="mb-4 text-sm font-semibold text-white">
+                    {config.link}
+                  </h3>
+                  <label className={labelClass}>
+                    {config.linkDescricao}
+                    <input
+                      name="button_url"
+                      type="url"
+                      required
+                      value={buttonUrl}
+                      onChange={(e) => setButtonUrl(e.target.value)}
+                      className={inputClass}
+                      placeholder="https://..."
+                    />
+                  </label>
+                </div>
+              )}
             </div>
 
             <div className={aba === "design" ? "block space-y-6" : "hidden"}>
@@ -552,13 +702,36 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                         <span className="text-4xl text-white/30">👤</span>
                       )}
                     </div>
+
                     <h1 className="mt-6 break-words text-2xl font-bold text-white sm:text-3xl">
                       {title || config.tituloPreview}
                     </h1>
+
                     <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-white/60">
                       {description || config.descricaoPreview}
                     </p>
-                    <div className="mt-8">{previewButton}</div>
+
+                    <div className="mt-8 space-y-3">
+                      {links.length > 0 ? (
+                        links.map((link, index) => (
+                          <div
+                            key={link.id}
+                            className="flex min-h-[54px] w-full items-center justify-center break-all px-5 py-4 text-center font-bold text-white shadow-lg"
+                            style={{
+                              backgroundColor: primaryColor,
+                              borderRadius: buttonRadius,
+                              opacity: link.title.trim() ? 1 : 0.65,
+                            }}
+                          >
+                            {link.title.trim() || `Novo link ${index + 1}`}
+                          </div>
+                        ))
+                      ) : (
+                        <p className="rounded-xl border border-dashed border-white/20 px-4 py-6 text-sm text-white/40">
+                          Seus links aparecerão aqui.
+                        </p>
+                      )}
+                    </div>
                   </article>
                 )}
 
