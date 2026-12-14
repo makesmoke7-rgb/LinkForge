@@ -36,6 +36,7 @@ export default function ImageUploadEdit({
 
     try {
       const supabase = createClient();
+
       const {
         data: { user },
         error: authError,
@@ -104,12 +105,6 @@ export default function ImageUploadEdit({
           onChange={handleUpload}
         />
       </label>
-
-      <input
-        type="hidden"
-        name="image_url"
-        value={imageUrl}
-      />
 
       {message && (
         <p className="text-sm text-white/60">{message}</p>
