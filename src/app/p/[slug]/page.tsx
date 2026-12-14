@@ -18,6 +18,16 @@ export default async function PaginaPublica({
 
   if (error || !pagina || pagina.published !== true) notFound();
 
+  // Registra a visualização da página pública
+  // A falha no registro não impede a página de abrir.
+  try {
+    await supabase
+      .from("page_views")
+      .insert({ page_id: pagina.id });
+  } catch (error) {
+    console.error("Erro ao registrar visualização:", error);
+  }
+
   const backgroundColor = /^#[0-9a-fA-F]{6}$/.test(
     pagina.background_color || ""
   )
