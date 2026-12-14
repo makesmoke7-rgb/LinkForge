@@ -63,6 +63,7 @@ export async function criarPagina(formData: FormData) {
     slug,
     button_url: buttonUrl,
     template,
+    published: true,
   };
 
   if (description) pageData.description = description;
