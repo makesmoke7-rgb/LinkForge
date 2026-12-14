@@ -6,6 +6,27 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 
+async function registrarAtividade(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  pageId: string | null,
+  pageTitle: string,
+  action: "created" | "edited" | "published" | "unpublished" | "deleted"
+) {
+  const { error } = await supabase
+    .from("page_activity")
+    .insert({
+      user_id: userId,
+      page_id: pageId,
+      page_title: pageTitle,
+      action,
+    });
+
+  if (error) {
+    console.error("Erro ao registrar atividade:", error.message);
+  }
+}
+
 export async function sair() {
   const supabase = await createClient();
   await supabase.auth.signOut();
@@ -79,15 +100,25 @@ export async function criarPagina(formData: FormData) {
     pageData.price = price;
   }
 
-  const { error } = await supabase
+  const { data: novaPagina, error } = await supabase
     .from("pages")
-    .insert(pageData);
+    .insert(pageData)
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !novaPagina) {
     redirect(
-      `/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(error.message)}`
+      `/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(error?.message || "Erro ao criar página")}`
     );
   }
+
+  await registrarAtividade(
+    supabase,
+    user.id,
+    novaPagina.id,
+    title,
+    "created"
+  );
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
@@ -103,6 +134,17 @@ export async function excluirPagina(formData: FormData) {
 
   if (!id) return;
 
+  const { data: pagina, error: buscaError } = await supabase
+    .from("pages")
+    .select("title")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (buscaError || !pagina) {
+    throw new Error("Não foi possível localizar a página.");
+  }
+
   const { error } = await supabase
     .from("pages")
     .delete()
@@ -112,6 +154,14 @@ export async function excluirPagina(formData: FormData) {
   if (error) {
     throw new Error("Não foi possível excluir a página.");
   }
+
+  await registrarAtividade(
+    supabase,
+    user.id,
+    null,
+    pagina.title,
+    "deleted"
+  );
 
   revalidatePath("/dashboard");
 }
@@ -128,7 +178,7 @@ export async function alternarPublicacao(formData: FormData) {
 
   const { data: pagina, error: buscaError } = await supabase
     .from("pages")
-    .select("published")
+    .select("published, title")
     .eq("id", id)
     .eq("user_id", user.id)
     .single();
@@ -137,15 +187,25 @@ export async function alternarPublicacao(formData: FormData) {
     throw new Error("Não foi possível localizar a página.");
   }
 
+  const novoStatus = !pagina.published;
+
   const { error } = await supabase
     .from("pages")
-    .update({ published: !pagina.published })
+    .update({ published: novoStatus })
     .eq("id", id)
     .eq("user_id", user.id);
 
   if (error) {
     throw new Error("Não foi possível atualizar a publicação.");
   }
+
+  await registrarAtividade(
+    supabase,
+    user.id,
+    id,
+    pagina.title,
+    novoStatus ? "published" : "unpublished"
+  );
 
   revalidatePath("/dashboard");
 }
@@ -230,6 +290,14 @@ export async function atualizarPagina(formData: FormData) {
   if (!data) {
     throw new Error("Nenhuma página foi atualizada.");
   }
+
+  await registrarAtividade(
+    supabase,
+    user.id,
+    id,
+    title,
+    "edited"
+  );
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/editar/" + id);
