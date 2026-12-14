@@ -5,8 +5,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { sair } from "./actions";
-import CopiarLink from "./copiar-link";
-import GerenciarPagina from "./gerenciar-pagina";
+import ListaPaginas from "./lista-paginas";
 
 export const metadata: Metadata = {
   title: "Dashboard — LINKFORGE",
@@ -62,6 +61,7 @@ function Icon({
 
 export default async function DashboardPage() {
   const supabase = await createClient();
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -78,7 +78,6 @@ export default async function DashboardPage() {
   const total = lista.length;
   const publicadas = lista.filter((page) => page.published).length;
   const rascunhos = total - publicadas;
-
   const primeiroNome = user.email?.split("@")[0] ?? "criador";
 
   return (
@@ -88,45 +87,69 @@ export default async function DashboardPage() {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-12px); }
         }
+
         @keyframes dash-glow {
           0%, 100% { opacity: .35; }
           50% { opacity: .8; }
         }
+
         @keyframes dash-enter {
           from { opacity: 0; transform: translateY(18px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .dash-enter { animation: dash-enter .65s ease both; }
+
+        .dash-enter {
+          animation: dash-enter .65s ease both;
+        }
+
         .dash-delay-1 { animation-delay: .12s; }
         .dash-delay-2 { animation-delay: .22s; }
         .dash-delay-3 { animation-delay: .32s; }
-        .dash-float { animation: dash-float 7s ease-in-out infinite; }
-        .dash-glow { animation: dash-glow 5s ease-in-out infinite; }
+
+        .dash-float {
+          animation: dash-float 7s ease-in-out infinite;
+        }
+
+        .dash-glow {
+          animation: dash-glow 5s ease-in-out infinite;
+        }
+
         .dash-card {
           background: linear-gradient(145deg, rgba(25,18,43,.88), rgba(10,9,19,.92));
           border: 1px solid rgba(177,130,255,.14);
           box-shadow: 0 15px 50px rgba(0,0,0,.18);
           transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
         }
+
         .dash-card:hover {
           transform: translateY(-4px);
           border-color: rgba(177,130,255,.38);
           box-shadow: 0 18px 55px rgba(116,60,220,.13);
         }
+
         .dash-grid {
-          background-image: linear-gradient(rgba(168,120,255,.045) 1px, transparent 1px),
+          background-image:
+            linear-gradient(rgba(168,120,255,.045) 1px, transparent 1px),
             linear-gradient(90deg, rgba(168,120,255,.045) 1px, transparent 1px);
           background-size: 42px 42px;
           mask-image: linear-gradient(to bottom, black, transparent 85%);
         }
+
         @media (prefers-reduced-motion: reduce) {
-          .dash-enter, .dash-float, .dash-glow { animation: none !important; }
-          .dash-card { transition: none; }
+          .dash-enter, .dash-float, .dash-glow {
+            animation: none !important;
+          }
+
+          .dash-card {
+            transition: none;
+          }
         }
       `}</style>
 
       <div className="dash-grid pointer-events-none absolute inset-0" />
+
       <div className="pointer-events-none absolute -top-48 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-purple-700/10 blur-[130px]" />
+
       <div className="dash-glow pointer-events-none absolute right-[-150px] top-[500px] h-[350px] w-[350px] rounded-full bg-violet-600/10 blur-[110px]" />
 
       <header className="relative z-10 border-b border-white/[0.07] bg-black/30 backdrop-blur-2xl">
@@ -138,7 +161,9 @@ export default async function DashboardPage() {
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 rounded-full border border-violet-400/15 bg-violet-400/[0.06] px-3 py-2 sm:flex">
               <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]" />
-              <span className="text-xs text-white/60">Sistema online</span>
+              <span className="text-xs text-white/60">
+                Sistema online
+              </span>
             </div>
 
             <div className="hidden max-w-[190px] truncate text-sm text-white/45 sm:block">
@@ -160,7 +185,9 @@ export default async function DashboardPage() {
       <main className="relative z-10 mx-auto max-w-7xl px-5 pb-20 pt-10 md:px-8 md:pt-14">
         <section className="dash-enter relative overflow-hidden rounded-[28px] border border-violet-400/20 bg-gradient-to-br from-[#21133c] via-[#130f23] to-[#0b0a12] p-7 shadow-[0_25px_100px_rgba(76,29,149,.14)] md:p-11">
           <div className="pointer-events-none absolute right-[-50px] top-[-100px] h-[330px] w-[330px] rounded-full border border-violet-300/10" />
+
           <div className="pointer-events-none absolute right-[-5px] top-[-55px] h-[240px] w-[240px] rounded-full border border-violet-300/10" />
+
           <div className="dash-float pointer-events-none absolute right-12 top-12 hidden text-violet-300/20 md:block">
             <Icon name="sparkles" />
           </div>
@@ -210,17 +237,25 @@ export default async function DashboardPage() {
               <div className="rounded-xl border border-violet-400/20 bg-violet-400/10 p-3 text-violet-300">
                 <Icon name="layers" />
               </div>
+
               <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/30">
                 Geral
               </span>
             </div>
-            <p className="mt-6 text-sm text-white/50">Total de páginas</p>
+
+            <p className="mt-6 text-sm text-white/50">
+              Total de páginas
+            </p>
+
             <div className="mt-1 flex items-end justify-between">
               <span className="text-4xl font-semibold tracking-tight text-white">
                 {total}
               </span>
-              <span className="text-xs text-violet-300/70">Na sua conta</span>
+              <span className="text-xs text-violet-300/70">
+                Na sua conta
+              </span>
             </div>
+
             <div className="mt-5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <div className="h-full w-full rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-400 opacity-70" />
             </div>
@@ -231,21 +266,31 @@ export default async function DashboardPage() {
               <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-emerald-300">
                 <Icon name="check" />
               </div>
+
               <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/30">
                 Ativas
               </span>
             </div>
-            <p className="mt-6 text-sm text-white/50">Páginas publicadas</p>
+
+            <p className="mt-6 text-sm text-white/50">
+              Páginas publicadas
+            </p>
+
             <div className="mt-1 flex items-end justify-between">
               <span className="text-4xl font-semibold tracking-tight text-white">
                 {publicadas}
               </span>
-              <span className="text-xs text-emerald-300/70">Disponíveis online</span>
+              <span className="text-xs text-emerald-300/70">
+                Disponíveis online
+              </span>
             </div>
+
             <div className="mt-5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all"
-                style={{ width: `${total ? (publicadas / total) * 100 : 0}%` }}
+                style={{
+                  width: `${total ? (publicadas / total) * 100 : 0}%`,
+                }}
               />
             </div>
           </div>
@@ -255,21 +300,31 @@ export default async function DashboardPage() {
               <div className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-amber-300">
                 <Icon name="file" />
               </div>
+
               <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/30">
                 Em andamento
               </span>
             </div>
-            <p className="mt-6 text-sm text-white/50">Rascunhos</p>
+
+            <p className="mt-6 text-sm text-white/50">
+              Rascunhos
+            </p>
+
             <div className="mt-1 flex items-end justify-between">
               <span className="text-4xl font-semibold tracking-tight text-white">
                 {rascunhos}
               </span>
-              <span className="text-xs text-amber-300/70">Não publicados</span>
+              <span className="text-xs text-amber-300/70">
+                Não publicados
+              </span>
             </div>
+
             <div className="mt-5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all"
-                style={{ width: `${total ? (rascunhos / total) * 100 : 0}%` }}
+                style={{
+                  width: `${total ? (rascunhos / total) * 100 : 0}%`,
+                }}
               />
             </div>
           </div>
@@ -281,9 +336,11 @@ export default async function DashboardPage() {
               <div className="mb-2 text-[10px] font-semibold uppercase tracking-[.25em] text-violet-300/70">
                 Workspace
               </div>
+
               <h2 className="font-display text-2xl font-semibold text-white md:text-3xl">
                 Minhas <span className="text-forge">páginas</span>
               </h2>
+
               <p className="mt-2 text-sm text-white/45">
                 Todas as suas criações em um só lugar.
               </p>
@@ -297,16 +354,20 @@ export default async function DashboardPage() {
           {!lista.length ? (
             <div className="dash-card relative overflow-hidden rounded-3xl px-6 py-16 text-center md:py-20">
               <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/10 blur-[80px]" />
+
               <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-400/10 text-violet-300">
                 <Icon name="layers" />
               </div>
+
               <h3 className="relative mt-6 text-xl font-semibold text-white">
                 Seu espaço está pronto.
               </h3>
+
               <p className="relative mx-auto mt-3 max-w-md text-sm leading-6 text-white/45">
                 Sua primeira página está a poucos cliques de distância.
                 Comece a construir sua presença digital agora.
               </p>
+
               <Link
                 href="/dashboard/criar"
                 className="relative mt-7 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:-translate-y-1"
@@ -316,81 +377,7 @@ export default async function DashboardPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid gap-4">
-              {lista.map((page, index) => (
-                <article
-                  key={page.id}
-                  className="dash-card dash-enter group rounded-2xl p-5 md:p-6"
-                  style={{ animationDelay: `${Math.min(index * 0.07, 0.5)}s` }}
-                >
-                  <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex min-w-0 items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-violet-400/15 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 text-violet-300 transition group-hover:border-violet-400/40 group-hover:shadow-[0_0_25px_rgba(139,92,246,.15)]">
-                        <Icon name="file" />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <h3 className="truncate text-base font-semibold text-white transition group-hover:text-violet-200 md:text-lg">
-                          {page.title}
-                        </h3>
-                        <p className="mt-1 break-all text-xs text-white/35">
-                          /p/{page.slug}
-                        </p>
-
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <span
-                            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-medium ${
-                              page.published
-                                ? "border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300"
-                                : "border-amber-400/20 bg-amber-400/[0.08] text-amber-300"
-                            }`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                page.published
-                                  ? "bg-emerald-400"
-                                  : "bg-amber-400"
-                              }`}
-                            />
-                            {page.published ? "Publicada" : "Rascunho"}
-                          </span>
-                          <span className="text-xs text-white/35">
-                            {page.price != null
-                              ? `R$ ${Number(page.price).toFixed(2).replace(".", ",")}`
-                              : "Sem preço definido"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                      <CopiarLink slug={page.slug} />
-
-                      <Link
-                        href={`/dashboard/editar/${page.id}`}
-                        className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white/70 transition hover:border-violet-400/30 hover:bg-violet-400/10 hover:text-white"
-                      >
-                        Editar
-                      </Link>
-
-                      <Link
-                        href={`/p/${page.slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-950/20 transition hover:-translate-y-0.5 hover:shadow-violet-700/20"
-                      >
-                        Visualizar
-                      </Link>
-
-                      <GerenciarPagina
-                        id={page.id}
-                        published={page.published ?? false}
-                      />
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <ListaPaginas pages={lista} />
           )}
         </section>
 
@@ -398,6 +385,7 @@ export default async function DashboardPage() {
           <p className="text-xs text-white/30">
             LINKFORGE © 2026 — Sua estrutura digital.
           </p>
+
           <p className="flex items-center gap-2 text-xs text-white/35">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,.8)]" />
             Feito para criar possibilidades.
