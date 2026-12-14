@@ -1,5 +1,10 @@
 
-import type { ReactNode } from "react";
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Float, Sparkles } from "@react-three/drei";
+import * as THREE from "three";
 import { Icon } from "./ui";
 
 export type Variant = "cafe" | "vela" | "treino";
@@ -60,22 +65,10 @@ const ArtTreino = (
 );
 
 interface Theme {
-  brand: string;
-  url: string;
-  bg: string;
-  fg: string;
-  muted: string;
-  accent: string;
-  accentFg: string;
-  artBg: string;
-  artRadius: string;
-  radius: string;
-  name: string;
-  meta: string;
-  desc: string;
-  price: string;
-  buy: string;
-  art: ReactNode;
+  brand: string; url: string; bg: string; fg: string; muted: string;
+  accent: string; accentFg: string; artBg: string; artRadius: string;
+  radius: string; name: string; meta: string; desc: string;
+  price: string; buy: string; art: ReactNode;
 }
 
 const THEMES: Record<Variant, Theme> = {
@@ -158,6 +151,78 @@ export function Phone({ variant, loading = false }: { variant: Variant; loading?
   );
 }
 
+/* CENA 3D REAL */
+function Hologram() {
+  const core = useRef<THREE.Mesh>(null);
+  const ringA = useRef<THREE.Mesh>(null);
+  const ringB = useRef<THREE.Mesh>(null);
+  const ringC = useRef<THREE.Mesh>(null);
+
+  useFrame((state, delta) => {
+    if (core.current) {
+      core.current.rotation.y += delta * 0.22;
+      core.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.35) * 0.16;
+    }
+    if (ringA.current) ringA.current.rotation.z += delta * 0.22;
+    if (ringB.current) ringB.current.rotation.x += delta * 0.16;
+    if (ringC.current) ringC.current.rotation.y -= delta * 0.18;
+  });
+
+  return (
+    <group>
+      <Float speed={1.2} rotationIntensity={0.12} floatIntensity={0.25}>
+        <mesh ref={core}>
+          <icosahedronGeometry args={[1.05, 4]} />
+          <meshPhysicalMaterial
+            color="#9d65ff"
+            emissive="#5720b5"
+            emissiveIntensity={1.25}
+            roughness={0.16}
+            metalness={0.65}
+            wireframe
+            transparent
+            opacity={0.72}
+          />
+        </mesh>
+        <mesh scale={0.78}>
+          <icosahedronGeometry args={[1, 3]} />
+          <meshPhysicalMaterial
+            color="#d7b8ff"
+            emissive="#8b35ff"
+            emissiveIntensity={1.7}
+            roughness={0.12}
+            metalness={0.4}
+            transparent
+            opacity={0.22}
+          />
+        </mesh>
+        <mesh scale={0.38}>
+          <sphereGeometry args={[1, 32, 32]} />
+          <meshBasicMaterial color="#e7d5ff" />
+        </mesh>
+      </Float>
+
+      <mesh ref={ringA} rotation={[0.9, 0.25, 0]}>
+        <torusGeometry args={[1.55, 0.012, 8, 120]} />
+        <meshBasicMaterial color="#bd8cff" transparent opacity={0.8} />
+      </mesh>
+      <mesh ref={ringB} rotation={[1.35, 0.8, 0.5]}>
+        <torusGeometry args={[1.85, 0.008, 8, 120]} />
+        <meshBasicMaterial color="#7e42ff" transparent opacity={0.65} />
+      </mesh>
+      <mesh ref={ringC} rotation={[0.25, 1.2, 1]}>
+        <torusGeometry args={[1.3, 0.009, 8, 120]} />
+        <meshBasicMaterial color="#e1c6ff" transparent opacity={0.55} />
+      </mesh>
+
+      <Sparkles count={65} scale={4.8} size={2.2} speed={0.28} color="#c9a2ff" />
+      <pointLight position={[0, 0, 0]} color="#a45cff" intensity={3} distance={5} />
+      <pointLight position={[2, 1, 2]} color="#6030ff" intensity={2} distance={5} />
+      <pointLight position={[-2, -1, -1]} color="#e0b4ff" intensity={1.5} distance={4} />
+    </group>
+  );
+}
+
 function Chip({ className, children }: { className: string; children: ReactNode }) {
   return (
     <div className={`absolute z-30 hidden items-center gap-2 rounded-2xl border border-violet-300/20 bg-[#110b20]/85 px-3 py-2.5 text-xs text-white/90 shadow-[0_12px_40px_rgba(139,92,246,.16)] backdrop-blur-xl md:flex ${className}`}>
@@ -166,65 +231,58 @@ function Chip({ className, children }: { className: string; children: ReactNode 
   );
 }
 
-function Particle({ className = "" }: { className?: string }) {
-  return <span className={`hero-particle pointer-events-none absolute rounded-full bg-violet-200 ${className}`} />;
-}
-
 export function HeroStage() {
   return (
     <div className="hero-stage relative mx-auto h-[560px] w-full max-w-[600px] sm:h-[590px]" aria-hidden="true">
       {/* Luz ambiente */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[430px] w-[430px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/15 blur-[90px]" />
-      <div className="hero-core absolute left-1/2 top-1/2 h-[190px] w-[190px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
-      <div className="hero-core-inner absolute left-1/2 top-1/2 h-[100px] w-[100px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      <div className="pointer-events-none absolute left-1/2 top-[42%] h-[390px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/20 blur-[100px]" />
 
-      {/* Holograma orbital */}
-      <div className="hero-orbit hero-orbit-one absolute left-1/2 top-1/2 hidden h-[390px] w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-full md:block" />
-      <div className="hero-orbit hero-orbit-two absolute left-1/2 top-1/2 hidden h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full md:block" />
-      <div className="hero-orbit hero-orbit-three absolute left-1/2 top-1/2 hidden h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full md:block" />
+      {/* Canvas WebGL: esfera, órbitas e partículas */}
+      <div className="pointer-events-none absolute left-1/2 top-[39%] z-0 h-[370px] w-[370px] -translate-x-1/2 -translate-y-1/2 sm:h-[440px] sm:w-[440px]">
+        <Canvas
+          dpr={[1, 1.35]}
+          camera={{ position: [0, 0, 6], fov: 42 }}
+          gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
+        >
+          <ambientLight intensity={0.7} />
+          <Hologram />
+        </Canvas>
+      </div>
 
-      {/* Linhas de energia */}
-      <div className="hero-scan absolute left-1/2 top-1/2 h-[1px] w-[85%] -translate-x-1/2" />
-      <div className="hero-scan hero-scan-two absolute left-1/2 top-[58%] h-[1px] w-[70%] -translate-x-1/2" />
+      {/* Reflexo inferior */}
+      <div className="pointer-events-none absolute left-1/2 top-[75%] h-20 w-[75%] -translate-x-1/2 rounded-full bg-violet-500/20 blur-[55px]" />
 
-      {/* Partículas */}
-      <Particle className="left-[12%] top-[22%] h-1.5 w-1.5" />
-      <Particle className="left-[24%] top-[67%] h-1 w-1 [animation-delay:-2s]" />
-      <Particle className="right-[17%] top-[29%] h-1.5 w-1.5 [animation-delay:-4s]" />
-      <Particle className="right-[9%] top-[72%] h-1 w-1 [animation-delay:-1s]" />
-      <Particle className="left-[48%] top-[12%] h-1 w-1 [animation-delay:-3s]" />
-      <Particle className="left-[70%] top-[83%] h-1.5 w-1.5 [animation-delay:-5s]" />
-
-      {/* Telas em perspectiva */}
+      {/* Celular esquerdo */}
       <div className="hero-device hero-device-left absolute left-0 top-16 z-10 hidden sm:block">
         <div className="animate-float-rev">
           <Phone variant="vela" />
         </div>
       </div>
 
+      {/* Celular direito */}
       <div className="hero-device hero-device-right absolute right-0 top-16 z-10 hidden sm:block">
         <div className="animate-float-rev [animation-delay:-3s]">
           <Phone variant="treino" />
         </div>
       </div>
 
+      {/* Celular principal */}
       <div className="hero-device hero-device-center absolute left-1/2 top-3 z-20 -ml-[115px]">
         <div className="animate-float">
           <Phone variant="cafe" loading />
         </div>
       </div>
 
-      {/* Base luminosa */}
-      <div className="pointer-events-none absolute left-1/2 top-[82%] h-12 w-[330px] -translate-x-1/2 rounded-full bg-violet-500/25 blur-2xl" />
-
       <Chip className="animate-float right-0 top-6">
         <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]" />
         Página publicada
       </Chip>
+
       <Chip className="animate-float-rev bottom-24 left-0">
         <Icon name="chat" className="h-4 w-4 text-[#25D366]" />
         WhatsApp conectado
       </Chip>
+
       <Chip className="animate-float bottom-10 right-2 [animation-delay:-2s]">
         <Icon name="chart" className="h-4 w-4 text-violet-300" />
         Acompanhe seus resultados
