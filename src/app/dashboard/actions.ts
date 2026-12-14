@@ -12,6 +12,31 @@ type LinkItem = {
   url: string;
 };
 
+type BlockType =
+  | "heading"
+  | "text"
+  | "image"
+  | "button"
+  | "video"
+  | "links"
+  | "divider"
+  | "spacer";
+
+type PageBlock = {
+  id: string;
+  type: BlockType;
+  content?: string;
+  title?: string;
+  url?: string;
+  image_url?: string;
+  alignment?: "left" | "center" | "right";
+  size?: "small" | "medium" | "large";
+  button_style?: "rounded" | "square" | "pill";
+  background_color?: string;
+  text_color?: string;
+  links?: LinkItem[];
+};
+
 function validarLinks(valor: unknown): LinkItem[] {
   if (!Array.isArray(valor)) {
     throw new Error("Lista de links inválida.");
@@ -58,6 +83,127 @@ function validarLinks(valor: unknown): LinkItem[] {
       title: title.slice(0, 80),
       url: url.toString(),
     };
+  });
+}
+
+function validarUrlOpcional(valor: unknown, campo: string): string | undefined {
+  if (typeof valor !== "string" || !valor.trim()) return undefined;
+
+  const texto = valor.trim();
+  let url: URL;
+
+  try {
+    url = new URL(texto);
+  } catch {
+    throw new Error(`Endereço inválido no campo ${campo}.`);
+  }
+
+  if (!["http:", "https:"].includes(url.protocol)) {
+    throw new Error(`Use apenas HTTP ou HTTPS no campo ${campo}.`);
+  }
+
+  return url.toString();
+}
+
+function validarBlocos(valor: unknown): PageBlock[] {
+  if (!Array.isArray(valor)) {
+    throw new Error("Lista de blocos inválida.");
+  }
+
+  if (valor.length > 50) {
+    throw new Error("Você pode adicionar no máximo 50 blocos.");
+  }
+
+  const tiposPermitidos: BlockType[] = [
+    "heading",
+    "text",
+    "image",
+    "button",
+    "video",
+    "links",
+    "divider",
+    "spacer",
+  ];
+
+  return valor.map((item) => {
+    if (!item || typeof item !== "object") {
+      throw new Error("Um dos blocos está inválido.");
+    }
+
+    const bloco = item as Record<string, unknown>;
+
+    if (
+      typeof bloco.type !== "string" ||
+      !tiposPermitidos.includes(bloco.type as BlockType)
+    ) {
+      throw new Error("Tipo de bloco não permitido.");
+    }
+
+    const alinhamento =
+      bloco.alignment === "left" ||
+      bloco.alignment === "center" ||
+      bloco.alignment === "right"
+        ? bloco.alignment
+        : "center";
+
+    const tamanho =
+      bloco.size === "small" ||
+      bloco.size === "medium" ||
+      bloco.size === "large"
+        ? bloco.size
+        : "medium";
+
+    const estiloBotao =
+      bloco.button_style === "rounded" ||
+      bloco.button_style === "square" ||
+      bloco.button_style === "pill"
+        ? bloco.button_style
+        : "rounded";
+
+    const backgroundColor =
+      typeof bloco.background_color === "string" &&
+      /^#[0-9a-fA-F]{6}$/.test(bloco.background_color)
+        ? bloco.background_color
+        : undefined;
+
+    const textColor =
+      typeof bloco.text_color === "string" &&
+      /^#[0-9a-fA-F]{6}$/.test(bloco.text_color)
+        ? bloco.text_color
+        : undefined;
+
+    const resultado: PageBlock = {
+      id:
+        typeof bloco.id === "string" && bloco.id.trim()
+          ? bloco.id
+          : randomUUID(),
+      type: bloco.type as BlockType,
+      alignment: alinhamento,
+      size: tamanho,
+      button_style: estiloBotao,
+    };
+
+    if (typeof bloco.content === "string") {
+      resultado.content = bloco.content.slice(0, 5000);
+    }
+
+    if (typeof bloco.title === "string") {
+      resultado.title = bloco.title.slice(0, 150);
+    }
+
+    const url = validarUrlOpcional(bloco.url, "URL");
+    const imageUrl = validarUrlOpcional(bloco.image_url, "imagem");
+
+    if (url) resultado.url = url;
+    if (imageUrl) resultado.image_url = imageUrl;
+    if (backgroundColor) resultado.background_color = backgroundColor;
+    if (textColor) resultado.text_color = textColor;
+
+    if (bloco.type === "links") {
+      resultado.links = validarLinks(bloco.links ?? []);
+    }
+
+    return resultado;
   });
 }
 
@@ -171,6 +317,7 @@ export async function criarPagina(formData: FormData) {
     button_url: buttonUrl,
     template,
     published: true,
+    blocks: [],
   };
 
   if (template === "links") {
@@ -367,6 +514,20 @@ export async function atualizarPagina(formData: FormData) {
     if (linksValidados.length > 0) {
       dados.button_url = linksValidados[0].url;
     }
+  }
+
+  const blocosRecebidos = formData.get("blocks");
+
+  if (typeof blocosRecebidos === "string") {
+    let blocosJson: unknown;
+
+    try {
+      blocosJson = JSON.parse(blocosRecebidos);
+    } catch {
+      throw new Error("Não foi possível ler os blocos da página.");
+    }
+
+    dados.blocks = validarBlocos(blocosJson);
   }
 
   if (priceValue) {
