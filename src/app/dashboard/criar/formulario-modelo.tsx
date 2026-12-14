@@ -1,0 +1,177 @@
+
+"use client";
+
+import { useState } from "react";
+import ImageUpload from "./image-upload";
+
+const modelos = [
+  {
+    id: "product",
+    nome: "Loja / Produto",
+    descricao: "Venda produtos e divulgue ofertas.",
+    icone: "🛍️",
+  },
+  {
+    id: "services",
+    nome: "Serviços",
+    descricao: "Divulgue seus serviços e receba contatos.",
+    icone: "💼",
+  },
+  {
+    id: "portfolio",
+    nome: "Portfólio",
+    descricao: "Mostre seus trabalhos e projetos.",
+    icone: "🎨",
+  },
+  {
+    id: "links",
+    nome: "Página de links",
+    descricao: "Reúna suas redes e contatos.",
+    icone: "🔗",
+  },
+];
+
+export default function FormularioModelo({
+  action,
+}: {
+  action: (formData: FormData) => void | Promise<void>;
+}) {
+  const [template, setTemplate] = useState("product");
+
+  const campo =
+    "mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3";
+
+  return (
+    <form action={action} className="card mt-8 space-y-5 p-6">
+      <div>
+        <p className="mb-3 text-sm font-semibold">Escolha o modelo</p>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {modelos.map((modelo) => (
+            <button
+              key={modelo.id}
+              type="button"
+              onClick={() => setTemplate(modelo.id)}
+              className={`rounded-2xl border p-4 text-left transition ${
+                template === modelo.id
+                  ? "border-purple-500 bg-purple-500/10"
+                  : "border-white/10 bg-white/[0.03]"
+              }`}
+            >
+              <div className="text-3xl">{modelo.icone}</div>
+              <h3 className="mt-3 font-semibold">{modelo.nome}</h3>
+              <p className="mt-1 text-sm text-white/50">
+                {modelo.descricao}
+              </p>
+              {template === modelo.id && (
+                <p className="mt-3 text-xs font-semibold text-purple-300">
+                  Modelo selecionado
+                </p>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <input type="hidden" name="template" value={template} />
+      </div>
+
+      {template === "product" && (
+        <>
+          <label className="block text-sm">
+            Nome do produto
+            <input name="title" required maxLength={100} className={campo} />
+          </label>
+
+          <label className="block text-sm">
+            Preço (R$)
+            <input name="price" type="number" min="0" step="0.01" className={campo} />
+          </label>
+
+          <label className="block text-sm">
+            Descrição do produto
+            <textarea name="description" rows={4} maxLength={2000} className={campo} />
+          </label>
+
+          <ImageUpload />
+
+          <label className="block text-sm">
+            Link de compra
+            <input name="button_url" type="url" required placeholder="https://..." className={campo} />
+          </label>
+        </>
+      )}
+
+      {template === "services" && (
+        <>
+          <label className="block text-sm">
+            Nome do profissional ou empresa
+            <input name="title" required maxLength={100} className={campo} />
+          </label>
+
+          <label className="block text-sm">
+            Valor ou orçamento (R$)
+            <input name="price" type="number" min="0" step="0.01" className={campo} />
+          </label>
+
+          <label className="block text-sm">
+            Descrição dos serviços
+            <textarea name="description" rows={5} maxLength={2000} className={campo} />
+          </label>
+
+          <ImageUpload />
+
+          <label className="block text-sm">
+            Link para contato ou WhatsApp
+            <input name="button_url" type="url" required placeholder="https://..." className={campo} />
+          </label>
+        </>
+      )}
+
+      {template === "portfolio" && (
+        <>
+          <label className="block text-sm">
+            Seu nome ou nome profissional
+            <input name="title" required maxLength={100} className={campo} />
+          </label>
+
+          <label className="block text-sm">
+            Apresentação e experiências
+            <textarea name="description" rows={6} maxLength={2000} className={campo} />
+          </label>
+
+          <ImageUpload />
+
+          <label className="block text-sm">
+            Link para contato
+            <input name="button_url" type="url" required placeholder="https://..." className={campo} />
+          </label>
+        </>
+      )}
+
+      {template === "links" && (
+        <>
+          <label className="block text-sm">
+            Seu nome ou nome da página
+            <input name="title" required maxLength={100} className={campo} />
+          </label>
+
+          <label className="block text-sm">
+            Pequena apresentação
+            <textarea name="description" rows={3} maxLength={2000} className={campo} />
+          </label>
+
+          <ImageUpload />
+
+          <label className="block text-sm">
+            Link principal
+            <input name="button_url" type="url" required placeholder="https://..." className={campo} />
+          </label>
+        </>
+      )}
+
+      <button type="submit" className="btn btn-primary w-full">
+        Criar página
+      </button>
+    </form>
+  );
+}
