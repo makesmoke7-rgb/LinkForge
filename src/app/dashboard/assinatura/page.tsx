@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import FormularioAssinatura from "./formulario";
 
 export const metadata: Metadata = {
   title: "Minha assinatura — LINKFORGE",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 
 function dataBR(valor: string | null) {
   if (!valor) return "—";
+
   return new Date(valor).toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "long",
@@ -51,6 +53,7 @@ export default async function AssinaturaPage() {
   ]);
 
   const planoPro = assinatura?.plan_id === "pro";
+
   const vencida =
     planoPro &&
     assinatura?.expires_at &&
@@ -95,11 +98,13 @@ export default async function AssinaturaPage() {
                 Seu plano atual
               </span>
 
-              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                planoPro && !vencida
-                  ? "border border-emerald-300/20 bg-emerald-300/10 text-emerald-200"
-                  : "border border-white/10 bg-white/5 text-white/65"
-              }`}>
+              <span
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                  planoPro && !vencida
+                    ? "border border-emerald-300/20 bg-emerald-300/10 text-emerald-200"
+                    : "border border-white/10 bg-white/5 text-white/65"
+                }`}
+              >
                 {statusTexto}
               </span>
             </div>
@@ -130,14 +135,18 @@ export default async function AssinaturaPage() {
 
             <div className="mt-8 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-2">
               <div>
-                <p className="text-xs text-white/45">Páginas permitidas</p>
+                <p className="text-xs text-white/45">
+                  Páginas permitidas
+                </p>
                 <p className="mt-1 text-lg font-semibold">
                   {planoPro ? "20 páginas" : "3 páginas"}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs text-white/45">Taxa por venda</p>
+                <p className="text-xs text-white/45">
+                  Taxa por venda
+                </p>
                 <p className="mt-1 text-lg font-semibold">
                   {planoPro ? "5%" : "10%"}
                 </p>
@@ -145,7 +154,9 @@ export default async function AssinaturaPage() {
 
               {planoPro && (
                 <div>
-                  <p className="text-xs text-white/45">Início do ciclo atual</p>
+                  <p className="text-xs text-white/45">
+                    Início do ciclo atual
+                  </p>
                   <p className="mt-1 text-sm font-medium">
                     {dataBR(assinatura?.started_at ?? null)}
                   </p>
@@ -162,35 +173,13 @@ export default async function AssinaturaPage() {
               </div>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-violet-300/15 bg-black/20 p-4">
-              <p className="text-sm font-semibold text-white">
-                {planoPro ? "Renovação do Pro" : "Conheça o LINKFORGE Pro"}
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-white/55">
-                {planoPro
-                  ? "A renovação por Pix ficará disponível nesta área. Você poderá informar seus dados de cobrança a cada renovação."
-                  : "O Pro custa R$ 29,99 por ciclo de 30 dias e inclui até 20 páginas, todos os modelos, remoção da marca LINKFORGE e taxa de 5% por venda."}
-              </p>
-
-              <button
-                type="button"
-                disabled
-                className="mt-4 w-full cursor-not-allowed rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-sm font-semibold text-white/40"
-              >
-                {planoPro
-                  ? "Renovar com Pix — em configuração"
-                  : "Assinar Pro — em configuração"}
-              </button>
-
-              <p className="mt-2 text-center text-[11px] text-white/35">
-                Nenhuma cobrança será feita nesta etapa.
-              </p>
-            </div>
+            <FormularioAssinatura planoPro={Boolean(planoPro)} />
           </div>
 
           <aside className="rounded-3xl border border-white/10 bg-white/[0.035] p-6 sm:p-7">
-            <h2 className="text-lg font-semibold">Benefícios do Pro</h2>
+            <h2 className="text-lg font-semibold">
+              Benefícios do Pro
+            </h2>
 
             <ul className="mt-5 space-y-4 text-sm text-white/70">
               {[
@@ -209,7 +198,8 @@ export default async function AssinaturaPage() {
 
             <div className="mt-7 rounded-2xl border border-white/10 bg-black/20 p-4">
               <p className="text-xs leading-5 text-white/45">
-                O plano gratuito continua disponível. Você só passa para o Pro quando concluir um pagamento Pix aprovado.
+                O plano gratuito continua disponível. Você só passa para o
+                Pro quando concluir um pagamento Pix aprovado.
               </p>
             </div>
           </aside>
@@ -259,13 +249,15 @@ export default async function AssinaturaPage() {
                     </p>
                   </div>
 
-                  <span className={`rounded-full px-3 py-1.5 text-xs ${
-                    pagamento.status === "paid"
-                      ? "bg-emerald-400/10 text-emerald-200"
-                      : pagamento.status === "pending"
-                        ? "bg-amber-400/10 text-amber-200"
-                        : "bg-white/10 text-white/55"
-                  }`}>
+                  <span
+                    className={`rounded-full px-3 py-1.5 text-xs ${
+                      pagamento.status === "paid"
+                        ? "bg-emerald-400/10 text-emerald-200"
+                        : pagamento.status === "pending"
+                          ? "bg-amber-400/10 text-amber-200"
+                          : "bg-white/10 text-white/55"
+                    }`}
+                  >
                     {pagamento.status === "paid"
                       ? "Pago"
                       : pagamento.status === "pending"
