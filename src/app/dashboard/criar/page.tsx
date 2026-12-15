@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -28,6 +27,11 @@ export default async function NovaPagina({
     link: "Informe um link válido começando com https:// ou http://.",
     preco: "Informe um preço válido.",
     salvar: "Não foi possível salvar a página.",
+    limite:
+      "Você atingiu o limite de páginas do seu plano. Exclua uma página no painel ou faça upgrade para o Pro.",
+    assinatura: "Não foi possível verificar a sua assinatura.",
+    plano: "Não foi possível carregar os dados do seu plano.",
+    contagem: "Não foi possível contar as suas páginas.",
   };
 
   return (
