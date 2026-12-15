@@ -146,3 +146,18 @@ class CashinPayProvider implements PaymentProvider {
 export function getPaymentProvider(): PaymentProvider {
   return new CashinPayProvider();
 }
+
+// Consulta a cobrança para mostrar o Pix na página do pedido.
+export async function getPixCharge(
+  orderId: string,
+): Promise<{ status: string; copyPaste: string | null } | null> {
+  if (!process.env.CASHINPAY_API_KEY) return null;
+  const { status, json } = await api(`/transactions/${encodeURIComponent(orderId)}`, {
+    method: "GET",
+  });
+  if (status !== 200 || !json.data) return null;
+  return {
+    status: String(json.data.status ?? ""),
+    copyPaste: json.data.pix?.copy_paste || json.data.pix?.qrcode || null,
+  };
+}
