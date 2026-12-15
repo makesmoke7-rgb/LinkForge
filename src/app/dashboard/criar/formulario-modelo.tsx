@@ -1,9 +1,14 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import ImageUpload from "./image-upload";
+
+type LinkItem = {
+  id: string;
+  title: string;
+  url: string;
+};
 
 const modelos = [
   {
@@ -45,11 +50,45 @@ export default function FormularioModelo({
 }) {
   const [template, setTemplate] = useState("product");
   const [modeloBloqueado, setModeloBloqueado] = useState<string | null>(null);
+  const [links, setLinks] = useState<LinkItem[]>([
+    { id: "link-1", title: "", url: "" },
+  ]);
 
   const campo =
     "mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white";
 
-  const modeloSelecionado = modelos.find((modelo) => modelo.id === modeloBloqueado);
+  const modeloSelecionado = modelos.find(
+    (modelo) => modelo.id === modeloBloqueado
+  );
+
+  function atualizarLink(
+    id: string,
+    campo: "title" | "url",
+    valor: string
+  ) {
+    setLinks((atuais) =>
+      atuais.map((link) =>
+        link.id === id ? { ...link, [campo]: valor } : link
+      )
+    );
+  }
+
+  function adicionarLink() {
+    if (links.length >= 30) return;
+
+    setLinks((atuais) => [
+      ...atuais,
+      {
+        id: `link-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        title: "",
+        url: "",
+      },
+    ]);
+  }
+
+  function removerLink(id: string) {
+    setLinks((atuais) => atuais.filter((link) => link.id !== id));
+  }
 
   return (
     <>
@@ -136,21 +175,56 @@ export default function FormularioModelo({
 
             <label className="block text-sm">
               Preço (R$)
-              <input name="price" type="number" min="5" max="10000" step="0.01" placeholder="A partir de 5,00" className={campo} />
+              <input
+                name="price"
+                type="number"
+                min="5"
+                max="10000"
+                step="0.01"
+                placeholder="A partir de 5,00"
+                className={campo}
+              />
             </label>
 
             <label className="block text-sm">
               Descrição do produto
-              <textarea name="description" rows={4} maxLength={2000} className={campo} />
+              <textarea
+                name="description"
+                rows={4}
+                maxLength={2000}
+                className={campo}
+              />
             </label>
 
             <ImageUpload />
 
             <label className="block text-sm">
               Link de compra (opcional)
-              <input name="button_url" type="url" placeholder="https://..." className={campo} />
+              <input
+                name="button_url"
+                type="url"
+                placeholder="https://..."
+                className={campo}
+              />
               <span className="mt-1 block text-xs text-white/50">
-                Deixe em branco para vender pelo checkout Pix do LinkForge (precisa ter preço).
+                Deixe em branco para vender pelo checkout Pix do LINKFORGE
+                (precisa ter preço).
+              </span>
+            </label>
+
+            <label className="block text-sm">
+              WhatsApp do vendedor
+              <input
+                name="seller_whatsapp"
+                type="tel"
+                required
+                inputMode="numeric"
+                placeholder="Ex.: (62) 99999-9999"
+                className={campo}
+              />
+              <span className="mt-1 block text-xs text-white/50">
+                Obrigatório. O comprador poderá falar com você depois da
+                confirmação do pagamento.
               </span>
             </label>
           </>
@@ -167,19 +241,36 @@ export default function FormularioModelo({
 
             <label className="block text-sm">
               Valor ou orçamento (R$)
-              <input name="price" type="number" min="0" step="0.01" className={campo} />
+              <input
+                name="price"
+                type="number"
+                min="0"
+                step="0.01"
+                className={campo}
+              />
             </label>
 
             <label className="block text-sm">
               Quais serviços você oferece?
-              <textarea name="description" rows={5} maxLength={2000} className={campo} />
+              <textarea
+                name="description"
+                rows={5}
+                maxLength={2000}
+                className={campo}
+              />
             </label>
 
             <ImageUpload />
 
             <label className="block text-sm">
               Link para contato ou WhatsApp
-              <input name="button_url" type="url" required placeholder="https://..." className={campo} />
+              <input
+                name="button_url"
+                type="url"
+                required
+                placeholder="https://..."
+                className={campo}
+              />
             </label>
           </>
         )}
@@ -195,14 +286,25 @@ export default function FormularioModelo({
 
             <label className="block text-sm">
               Apresentação e experiências
-              <textarea name="description" rows={6} maxLength={2000} className={campo} />
+              <textarea
+                name="description"
+                rows={6}
+                maxLength={2000}
+                className={campo}
+              />
             </label>
 
             <ImageUpload />
 
             <label className="block text-sm">
               Link para contato
-              <input name="button_url" type="url" required placeholder="https://..." className={campo} />
+              <input
+                name="button_url"
+                type="url"
+                required
+                placeholder="https://..."
+                className={campo}
+              />
             </label>
           </>
         )}
@@ -218,15 +320,91 @@ export default function FormularioModelo({
 
             <label className="block text-sm">
               Pequena apresentação
-              <textarea name="description" rows={3} maxLength={2000} className={campo} />
+              <textarea
+                name="description"
+                rows={3}
+                maxLength={2000}
+                className={campo}
+              />
             </label>
 
             <ImageUpload />
 
-            <label className="block text-sm">
-              Link principal
-              <input name="button_url" type="url" required placeholder="https://..." className={campo} />
-            </label>
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-semibold">Seus links</h3>
+                <p className="mt-1 text-xs text-white/50">
+                  Adicione suas redes sociais, lojas, contatos e outros
+                  endereços.
+                </p>
+              </div>
+
+              <input
+                type="hidden"
+                name="links"
+                value={JSON.stringify(links)}
+              />
+
+              {links.map((link, index) => (
+                <div
+                  key={link.id}
+                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                >
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-sm font-semibold">
+                      Link {index + 1}
+                    </span>
+
+                    {links.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removerLink(link.id)}
+                        className="text-xs font-semibold text-red-300 transition hover:text-red-200"
+                      >
+                        Remover
+                      </button>
+                    )}
+                  </div>
+
+                  <label className="block text-sm">
+                    Nome do botão
+                    <input
+                      value={link.title}
+                      onChange={(event) =>
+                        atualizarLink(link.id, "title", event.target.value)
+                      }
+                      required
+                      maxLength={80}
+                      placeholder="Ex.: Meu Instagram"
+                      className={campo}
+                    />
+                  </label>
+
+                  <label className="mt-3 block text-sm">
+                    Endereço do link
+                    <input
+                      value={link.url}
+                      onChange={(event) =>
+                        atualizarLink(link.id, "url", event.target.value)
+                      }
+                      required
+                      type="url"
+                      placeholder="https://..."
+                      className={campo}
+                    />
+                  </label>
+                </div>
+              ))}
+
+              <button
+                type="button"
+                onClick={adicionarLink}
+                disabled={links.length >= 30}
+                className="w-full rounded-xl border border-dashed border-purple-400/40 px-4 py-3 text-sm font-semibold text-purple-200 transition hover:bg-purple-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                + Adicionar outro link ({links.length}/30)
+              </button>
+            </div>
           </>
         )}
 
