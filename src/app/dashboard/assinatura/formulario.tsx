@@ -2,11 +2,15 @@
 "use client";
 
 import { useActionState } from "react";
-import { criarPixAssinatura } from "./actions";
+import {
+  criarPixAssinatura,
+  type PixSubscriptionResult,
+} from "./actions";
 
-const estadoInicial = {
+const estadoInicial: PixSubscriptionResult = {
   success: false,
   message: "",
+  pix: undefined,
 };
 
 export default function FormularioAssinatura({
