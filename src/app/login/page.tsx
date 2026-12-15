@@ -16,9 +16,15 @@ export default async function LoginPage({
     modo?: string;
     erro?: string;
     redirect?: string;
+    confirmado?: string;
   }>;
 }) {
-  const { modo, erro, redirect: destino } = await searchParams;
+  const {
+    modo,
+    erro,
+    redirect: destino,
+    confirmado,
+  } = await searchParams;
 
   const destinoSeguro =
     destino &&
@@ -42,6 +48,15 @@ export default async function LoginPage({
       <Link href="/" aria-label="LINKFORGE, página inicial" className="mb-8">
         <Logo />
       </Link>
+
+      {confirmado === "1" && (
+        <div
+          role="status"
+          className="mb-5 w-full max-w-md rounded-xl border border-aqua/30 bg-aqua/10 px-4 py-3 text-sm text-white/85"
+        >
+          E-mail confirmado com sucesso! Agora entre na sua conta para continuar.
+        </div>
+      )}
 
       <AuthForm
         modoInicial={modo === "cadastro" ? "cadastro" : "entrar"}
