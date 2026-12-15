@@ -50,6 +50,16 @@ type Pedido = {
   paid_at: string | null;
 };
 
+type Cliente = {
+  buyer_name: string | null;
+  buyer_email: string | null;
+  buyer_phone: string | null;
+  total_orders: number;
+  paid_orders: number;
+  total_spent: number | string;
+  last_order_at: string;
+};
+
 const statusInfo: Record<string, { label: string; color: string }> = {
   pending: { label: "Pendente", color: "text-yellow-300 bg-yellow-400/10" },
   approved: { label: "Aprovado", color: "text-blue-300 bg-blue-400/10" },
@@ -117,15 +127,18 @@ export default async function AdminPage({
     { data: saquesData, error: erroSaques },
     { data: visaoData, error: erroVisao },
     { data: pedidosData, error: erroPedidos },
+    { data: clientesData, error: erroClientes },
   ] = await Promise.all([
     supabase.rpc("admin_list_withdrawals"),
     supabase.rpc("admin_platform_overview"),
     supabase.rpc("admin_list_orders"),
+    supabase.rpc("admin_list_customers"),
   ]);
 
   const saques = (saquesData ?? []) as Saque[];
   const visao = (visaoData?.[0] ?? null) as VisaoGeral | null;
   const pedidos = (pedidosData ?? []) as Pedido[];
+  const clientes = (clientesData ?? []) as Cliente[];
 
   let administradores: Administrador[] = [];
 
@@ -168,7 +181,7 @@ export default async function AdminPage({
               Painel administrativo
             </h1>
             <p className="mt-2 text-sm text-gray-400">
-              Controle da plataforma, vendas, saques e administradores.
+              Controle da plataforma, vendas, clientes, saques e administradores.
             </p>
           </div>
 
@@ -235,13 +248,13 @@ export default async function AdminPage({
             </p>
             <h2 className="mt-2 text-xl font-bold">Histórico de pedidos</h2>
             <p className="mt-1 text-sm text-gray-400">
-              Últimos 100 pedidos registrados na plataforma. Consulta somente leitura.
+              Últimos 100 pedidos registrados. Consulta somente leitura.
             </p>
           </div>
 
           {erroPedidos && (
             <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
-              Não foi possível carregar o histórico de pedidos. Verifique a função admin_list_orders no Supabase.
+              Não foi possível carregar o histórico de pedidos.
             </div>
           )}
 
@@ -307,7 +320,6 @@ export default async function AdminPage({
                   <p className="break-all font-mono text-xs text-gray-300">
                     {pedido.seller_id}
                   </p>
-
                   <p className="text-xs text-gray-500">Criado em</p>
                   <p className="text-sm">{dataFormatada(pedido.created_at)}</p>
 
@@ -321,6 +333,91 @@ export default async function AdminPage({
               </article>
             );
           })}
+        </section>
+
+        <section className="space-y-5 border-t border-white/10 pt-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-400">
+              Relacionamento
+            </p>
+            <h2 className="mt-2 text-xl font-bold">Central de clientes</h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Compradores identificados nos pedidos registrados.
+            </p>
+          </div>
+
+          {erroClientes && (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+              Não foi possível carregar os clientes. Verifique a função admin_list_customers no Supabase.
+            </div>
+          )}
+
+          {!erroClientes && clientes.length === 0 && (
+            <div className="rounded-2xl border border-white/10 bg-[#101119] p-8 text-center">
+              <p className="font-semibold">Nenhum cliente encontrado</p>
+              <p className="mt-2 text-sm text-gray-400">
+                Os compradores aparecerão aqui quando houver pedidos com contato informado.
+              </p>
+            </div>
+          )}
+
+          {clientes.map((cliente, indice) => (
+            <article
+              key={`${cliente.buyer_email ?? "sem-email"}-${cliente.buyer_phone ?? "sem-telefone"}-${indice}`}
+              className="space-y-4 rounded-2xl border border-white/10 bg-[#101119] p-5"
+            >
+              <div>
+                <p className="text-xs text-gray-500">Comprador</p>
+                <h3 className="mt-1 text-lg font-bold">
+                  {cliente.buyer_name || "Nome não informado"}
+                </h3>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl bg-black/20 p-3">
+                  <p className="text-xs text-gray-500">E-mail</p>
+                  <p className="mt-1 break-all text-sm">
+                    {cliente.buyer_email || "Não informado"}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-black/20 p-3">
+                  <p className="text-xs text-gray-500">Telefone</p>
+                  <p className="mt-1 text-sm">
+                    {cliente.buyer_phone || "Não informado"}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-black/20 p-3">
+                  <p className="text-xs text-gray-500">Total de pedidos</p>
+                  <p className="mt-1 text-xl font-bold">
+                    {cliente.total_orders}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-black/20 p-3">
+                  <p className="text-xs text-gray-500">Pedidos pagos</p>
+                  <p className="mt-1 text-xl font-bold text-green-300">
+                    {cliente.paid_orders}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-black/20 p-3 sm:col-span-2">
+                  <p className="text-xs text-gray-500">Total em compras pagas</p>
+                  <p className="mt-1 text-xl font-bold text-purple-300">
+                    {dinheiro(cliente.total_spent)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="border-t border-white/10 pt-3">
+                <p className="text-xs text-gray-500">Último pedido</p>
+                <p className="mt-1 text-sm">
+                  {dataFormatada(cliente.last_order_at)}
+                </p>
+              </div>
+            </article>
+          ))}
         </section>
 
         <section className="space-y-5 border-t border-white/10 pt-8">
