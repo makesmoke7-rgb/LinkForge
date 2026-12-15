@@ -42,7 +42,7 @@ export default async function PedidoPage({
 
   const { data: pagina } = await admin
     .from("pages")
-    .select("slug, background_color, primary_color")
+    .select("slug, background_color, primary_color, button_url")
     .eq("id", pedido.page_id)
     .maybeSingle();
 
@@ -52,6 +52,19 @@ export default async function PedidoPage({
   const cents = reaisToCents(pedido.amount) ?? 0;
   const accent = validarCor(pagina.primary_color, "#a78bfa");
   const background = validarCor(pagina.background_color, "#08090d");
+  let contatoVendedor: string | null = null;
+  if (typeof pagina.button_url === "string") {
+    try {
+      const url = new URL(pagina.button_url);
+      const host = url.hostname.toLowerCase();
+      if (host === "wa.me" || host.endsWith(".wa.me") || host === "api.whatsapp.com" || host === "web.whatsapp.com") {
+        const numero = url.pathname.replace(/\D/g, "") || url.searchParams.get("phone")?.replace(/\D/g, "") || "";
+        if (numero) contatoVendedor = `https://wa.me/${numero}`;
+      }
+    } catch {
+      contatoVendedor = null;
+    }
+  }
 
   let codigoPix: string | null = null;
 
@@ -102,7 +115,7 @@ export default async function PedidoPage({
           {status === "pending" && codigoPix && (
             <>
               <p className="mt-6 text-sm leading-6 text-white/65">
-                Copie o código abaixo e pague no app do seu banco, na opção
+                Copie o cÃ³digo abaixo e pague no app do seu banco, na opÃ§Ã£o
                 Pix &quot;copia e cola&quot;.
               </p>
               <PixAcoes codigo={codigoPix} aguardando cor={accent} />
@@ -111,9 +124,9 @@ export default async function PedidoPage({
 
           {status === "pending" && !codigoPix && (
             <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-              <p className="font-semibold">Não foi possível carregar o Pix</p>
+              <p className="font-semibold">NÃ£o foi possÃ­vel carregar o Pix</p>
               <p className="mt-2 text-sm leading-6 text-white/60">
-                Recarregue esta página em alguns instantes. Se continuar, volte
+                Recarregue esta pÃ¡gina em alguns instantes. Se continuar, volte
                 e inicie a compra novamente.
               </p>
             </div>
@@ -122,11 +135,21 @@ export default async function PedidoPage({
           {status === "paid" && (
             <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/10 p-5">
               <p className="font-semibold text-emerald-200">
-                Pagamento confirmado ✓
+                Pagamento confirmado â
               </p>
               <p className="mt-2 text-sm leading-6 text-emerald-100/75">
-                Obrigado pela compra! O vendedor foi avisado.
+                Obrigado pela compra! Seu pagamento foi confirmado. Entre em contato com o vendedor para combinar os prÃ³ximos passos.
               </p>
+              {contatoVendedor && (
+                <a
+                  href={contatoVendedor}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-500"
+                >
+                  Falar com o vendedor pelo WhatsApp
+                </a>
+              )}
             </div>
           )}
 
@@ -134,7 +157,7 @@ export default async function PedidoPage({
             <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <p className="font-semibold">Pedido cancelado ou expirado</p>
               <p className="mt-2 text-sm leading-6 text-white/60">
-                Nenhum valor foi cobrado. Você pode iniciar uma nova compra.
+                Nenhum valor foi cobrado. VocÃª pode iniciar uma nova compra.
               </p>
               <a
                 href={`/checkout/${slug}`}
@@ -160,7 +183,7 @@ export default async function PedidoPage({
           href={`/p/${slug}`}
           className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-white/60 transition hover:text-white"
         >
-          <span aria-hidden>←</span> Voltar para a página
+          <span aria-hidden>â</span> Voltar para a pÃ¡gina
         </a>
       </div>
     </main>
