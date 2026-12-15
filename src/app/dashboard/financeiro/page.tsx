@@ -1,10 +1,14 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, reaisToCents } from "@/lib/money";
-import { ORDER_STATUS_LABELS, isOrderStatus, type OrderStatus } from "@/lib/orders/status";
+import {
+  ORDER_STATUS_LABELS,
+  isOrderStatus,
+  type OrderStatus,
+} from "@/lib/orders/status";
+import FormularioSaque from "./formulario-saque";
 
 export const metadata: Metadata = {
   title: "Financeiro",
@@ -49,7 +53,8 @@ type Pedido = {
   paid_at: string | null;
 };
 
-const cents = (valor: number | string | null) => reaisToCents(valor) ?? 0;
+const cents = (valor: number | string | null) =>
+  reaisToCents(valor) ?? 0;
 
 const COR_STATUS: Record<OrderStatus, string> = {
   paid: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
@@ -88,28 +93,36 @@ export default async function FinanceiroPage() {
       .limit(20),
   ]);
 
-  if (saldoError) console.error("Erro ao carregar saldo:", saldoError.message);
+  if (saldoError) {
+    console.error("Erro ao carregar saldo:", saldoError.message);
+  }
+
   if (movimentacoesError) {
-    console.error("Erro ao carregar movimentações:", movimentacoesError.message);
+    console.error(
+      "Erro ao carregar movimentações:",
+      movimentacoesError.message
+    );
   }
 
   const saldo: SaldoCarteira | null = Array.isArray(saldoData)
     ? (saldoData[0] as SaldoCarteira | undefined) ?? null
     : (saldoData as SaldoCarteira | null);
 
-  const movimentacoes: Movimentacao[] = movimentacoesData ?? [];
+  const movimentacoes: Movimentacao[] =
+    movimentacoesData ?? [];
 
-  // A regra de segurança do banco já limita a leitura aos pedidos do próprio vendedor.
   const { data, error } = await supabase
     .from("orders")
     .select(
-      "id, amount, platform_fee, provider_fee, seller_amount, status, product_title, buyer_name, created_at, paid_at",
+      "id, amount, platform_fee, provider_fee, seller_amount, status, product_title, buyer_name, created_at, paid_at"
     )
     .eq("seller_id", user.id)
     .order("created_at", { ascending: false })
     .limit(LIMITE_CONSULTA);
 
-  if (error) console.error("Erro ao carregar pedidos:", error.message);
+  if (error) {
+    console.error("Erro ao carregar pedidos:", error.message);
+  }
 
   const pedidos: Pedido[] = data ?? [];
 
@@ -142,7 +155,11 @@ export default async function FinanceiroPage() {
     { rotulo: "Valor bruto", valor: formatBRL(bruto) },
     { rotulo: "Taxas do LinkForge", valor: formatBRL(taxas) },
     { rotulo: "Tarifas do provedor", valor: formatBRL(tarifas) },
-    { rotulo: "Líquido do vendedor", valor: formatBRL(liquido), destaque: true },
+    {
+      rotulo: "Líquido do vendedor",
+      valor: formatBRL(liquido),
+      destaque: true,
+    },
     { rotulo: "Pedidos pendentes", valor: String(pendentes) },
   ];
 
@@ -160,31 +177,52 @@ export default async function FinanceiroPage() {
           <span aria-hidden>←</span> Voltar ao dashboard
         </Link>
 
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Financeiro</h1>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          Financeiro
+        </h1>
+
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
-          Resumo das vendas reais feitas pelas suas páginas. Só pedidos pagos entram
-          nos totais.
+          Resumo das vendas reais feitas pelas suas páginas. Só pedidos pagos
+          entram nos totais.
         </p>
 
         <section className="mt-8">
           <div className="mb-4">
             <h2 className="text-lg font-semibold">Sua carteira</h2>
+
             <p className="mt-1 text-sm text-white/45">
-              Valores calculados a partir das movimentações registradas após a confirmação dos pagamentos.
+              Valores calculados a partir das movimentações registradas após
+              a confirmação dos pagamentos.
             </p>
           </div>
 
           {saldoError || !saldo ? (
             <div className="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-200">
-              <p>Falha ao carregar saldo: {saldoError?.message || "A função não retornou dados."}</p>
+              <p>
+                Falha ao carregar saldo:{" "}
+                {saldoError?.message || "A função não retornou dados."}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {[
-                { label: "Saldo disponível", value: saldo.available_balance, highlight: true },
-                { label: "Total recebido", value: saldo.total_received },
-                { label: "Valor reservado", value: saldo.reserved_balance },
-                { label: "Total sacado", value: saldo.total_withdrawn },
+                {
+                  label: "Saldo disponível",
+                  value: saldo.available_balance,
+                  highlight: true,
+                },
+                {
+                  label: "Total recebido",
+                  value: saldo.total_received,
+                },
+                {
+                  label: "Valor reservado",
+                  value: saldo.reserved_balance,
+                },
+                {
+                  label: "Total sacado",
+                  value: saldo.total_withdrawn,
+                },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -194,7 +232,10 @@ export default async function FinanceiroPage() {
                       : "border-white/10 bg-white/[0.03]"
                   }`}
                 >
-                  <p className="text-xs text-white/50">{item.label}</p>
+                  <p className="text-xs text-white/50">
+                    {item.label}
+                  </p>
+
                   <p className="mt-2 text-xl font-bold tracking-tight">
                     {formatBRL(cents(item.value))}
                   </p>
@@ -204,11 +245,18 @@ export default async function FinanceiroPage() {
           )}
         </section>
 
+        {/* FORMULÁRIO DE SAQUE */}
+        <FormularioSaque />
+
         <section className="mt-8">
-          <h2 className="text-lg font-semibold">Movimentações da carteira</h2>
+          <h2 className="text-lg font-semibold">
+            Movimentações da carteira
+          </h2>
+
           {movimentacoesError ? (
             <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-200">
-              Falha ao carregar movimentações: {movimentacoesError.message}
+              Falha ao carregar movimentações:{" "}
+              {movimentacoesError.message}
             </p>
           ) : movimentacoes.length === 0 ? (
             <div className="mt-3 rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">
@@ -218,7 +266,8 @@ export default async function FinanceiroPage() {
             <div className="mt-3 space-y-2">
               {movimentacoes.map((item) => {
                 const entrada =
-                  item.type === "sale_credit" || item.type === "withdrawal_reversal";
+                  item.type === "sale_credit" ||
+                  item.type === "withdrawal_reversal";
 
                 return (
                   <article
@@ -227,18 +276,25 @@ export default async function FinanceiroPage() {
                   >
                     <div className="min-w-0">
                       <p className="font-medium">
-                        {TIPO_MOVIMENTACAO[item.type] || "Movimentação"}
+                        {TIPO_MOVIMENTACAO[item.type] ||
+                          "Movimentação"}
                       </p>
+
                       <p className="mt-1 truncate text-xs text-white/40">
-                        {item.description || formatarData(item.created_at)}
+                        {item.description ||
+                          formatarData(item.created_at)}
                       </p>
                     </div>
+
                     <p
                       className={`shrink-0 text-sm font-semibold tabular-nums ${
-                        entrada ? "text-emerald-300" : "text-white/75"
+                        entrada
+                          ? "text-emerald-300"
+                          : "text-white/75"
                       }`}
                     >
-                      {entrada ? "+" : "−"}{formatBRL(cents(item.amount))}
+                      {entrada ? "+" : "−"}
+                      {formatBRL(cents(item.amount))}
                     </p>
                   </article>
                 );
@@ -266,39 +322,49 @@ export default async function FinanceiroPage() {
                   : "border-white/10 bg-white/[0.03]"
               }`}
             >
-              <p className="text-xs text-white/50 md:text-sm">{card.rotulo}</p>
-              <p className="mt-2 text-xl font-bold tracking-tight md:text-2xl">{card.valor}</p>
+              <p className="text-xs text-white/50 md:text-sm">
+                {card.rotulo}
+              </p>
+
+              <p className="mt-2 text-xl font-bold tracking-tight md:text-2xl">
+                {card.valor}
+              </p>
             </div>
           ))}
         </section>
 
         {reembolsados > 0 && (
           <p className="mt-4 text-sm text-white/50">
-            {reembolsados} pedido(s) reembolsado(s), somando {formatBRL(reembolsadoBruto)}, não
-            entram nos totais acima.
+            {reembolsados} pedido(s) reembolsado(s), somando{" "}
+            {formatBRL(reembolsadoBruto)}, não entram nos totais acima.
           </p>
         )}
 
         <p className="mt-4 text-xs leading-5 text-white/35">
-          A tarifa do provedor só aparece quando informada por ele. O líquido é o valor bruto
-          menos a taxa do LinkForge e a tarifa do provedor.
+          A tarifa do provedor só aparece quando informada por ele. O líquido
+          é o valor bruto menos a taxa do LinkForge e a tarifa do provedor.
         </p>
 
         <section className="mt-10">
-          <h2 className="text-lg font-semibold">Histórico de pedidos</h2>
+          <h2 className="text-lg font-semibold">
+            Histórico de pedidos
+          </h2>
 
           {pedidos.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
               <p className="font-semibold">Nenhum pedido ainda</p>
+
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-white/55">
-                As vendas feitas pelas suas páginas de produto vão aparecer aqui assim que o
-                pagamento estiver liberado na plataforma.
+                As vendas feitas pelas suas páginas de produto vão aparecer
+                aqui assim que o pagamento estiver liberado na plataforma.
               </p>
             </div>
           ) : (
             <div className="mt-4 space-y-3">
               {historico.map((p) => {
-                const status = isOrderStatus(p.status) ? p.status : null;
+                const status = isOrderStatus(p.status)
+                  ? p.status
+                  : null;
 
                 return (
                   <article
@@ -306,35 +372,53 @@ export default async function FinanceiroPage() {
                     className="grid gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 md:grid-cols-[1.6fr_1fr_0.8fr_0.8fr_0.9fr] md:items-center md:gap-4"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{p.product_title || "Produto"}</p>
+                      <p className="truncate font-medium">
+                        {p.product_title || "Produto"}
+                      </p>
+
                       <p className="mt-0.5 truncate text-xs text-white/45">
-                        {p.buyer_name || "Comprador"} · {formatarData(p.paid_at ?? p.created_at)}
+                        {p.buyer_name || "Comprador"} ·{" "}
+                        {formatarData(p.paid_at ?? p.created_at)}
                       </p>
                     </div>
 
                     <div>
                       <span
                         className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                          status ? COR_STATUS[status] : COR_STATUS.cancelled
+                          status
+                            ? COR_STATUS[status]
+                            : COR_STATUS.cancelled
                         }`}
                       >
-                        {status ? ORDER_STATUS_LABELS[status] : p.status}
+                        {status
+                          ? ORDER_STATUS_LABELS[status]
+                          : p.status}
                       </span>
                     </div>
 
                     <div className="flex justify-between text-sm md:block">
-                      <span className="text-white/40 md:hidden">Bruto</span>
+                      <span className="text-white/40 md:hidden">
+                        Bruto
+                      </span>
                       <span>{formatBRL(cents(p.amount))}</span>
                     </div>
 
                     <div className="flex justify-between text-sm md:block">
-                      <span className="text-white/40 md:hidden">Taxa</span>
-                      <span className="text-white/70">{formatBRL(cents(p.platform_fee))}</span>
+                      <span className="text-white/40 md:hidden">
+                        Taxa
+                      </span>
+                      <span className="text-white/70">
+                        {formatBRL(cents(p.platform_fee))}
+                      </span>
                     </div>
 
                     <div className="flex justify-between text-sm font-semibold md:block">
-                      <span className="font-normal text-white/40 md:hidden">Líquido</span>
-                      <span>{formatBRL(cents(p.seller_amount))}</span>
+                      <span className="font-normal text-white/40 md:hidden">
+                        Líquido
+                      </span>
+                      <span>
+                        {formatBRL(cents(p.seller_amount))}
+                      </span>
                     </div>
                   </article>
                 );
@@ -345,9 +429,11 @@ export default async function FinanceiroPage() {
                   Mostrando os {LINHAS_HISTORICO} pedidos mais recentes.
                 </p>
               )}
+
               {pedidos.length >= LIMITE_CONSULTA && (
                 <p className="text-center text-xs text-white/40">
-                  Os totais consideram os {LIMITE_CONSULTA} pedidos mais recentes.
+                  Os totais consideram os {LIMITE_CONSULTA} pedidos mais
+                  recentes.
                 </p>
               )}
             </div>
