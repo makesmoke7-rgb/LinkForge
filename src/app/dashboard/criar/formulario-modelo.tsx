@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import ImageUpload from "./image-upload";
 
 const modelos = [
@@ -9,44 +11,59 @@ const modelos = [
     nome: "Loja / Produto",
     descricao: "Venda produtos e divulgue ofertas.",
     icone: "🛍️",
+    pro: false,
   },
   {
     id: "services",
     nome: "Serviços",
     descricao: "Divulgue seus serviços e receba contatos.",
     icone: "💼",
+    pro: true,
   },
   {
     id: "portfolio",
     nome: "Portfólio",
     descricao: "Mostre seus trabalhos e projetos.",
     icone: "🎨",
+    pro: false,
   },
   {
     id: "links",
     nome: "Página de links",
     descricao: "Reúna suas redes e contatos.",
     icone: "🔗",
+    pro: true,
   },
 ];
 
 export default function FormularioModelo({
   action,
+  planoPro,
 }: {
   action: (formData: FormData) => void | Promise<void>;
+  planoPro: boolean;
 }) {
   const [template, setTemplate] = useState("product");
 
   const campo =
     "mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white";
 
+  const modelosDisponiveis = modelos.filter(
+    (modelo) => planoPro || !modelo.pro
+  );
+
   return (
     <form action={action} className="card mt-8 space-y-5 p-6">
       <div>
-        <p className="mb-3 text-sm font-semibold">Escolha o modelo</p>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-sm font-semibold">Escolha o modelo</p>
+          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/50">
+            Plano {planoPro ? "Pro" : "Free"}
+          </span>
+        </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {modelos.map((modelo) => (
+          {modelosDisponiveis.map((modelo) => (
             <button
               key={modelo.id}
               type="button"
@@ -54,7 +71,7 @@ export default function FormularioModelo({
               className={`rounded-2xl border p-4 text-left transition ${
                 template === modelo.id
                   ? "border-purple-500 bg-purple-500/10"
-                  : "border-white/10 bg-white/[0.03]"
+                  : "border-white/10 bg-white/[0.03] hover:border-white/20"
               }`}
             >
               <div className="text-3xl">{modelo.icone}</div>
@@ -72,7 +89,22 @@ export default function FormularioModelo({
           ))}
         </div>
 
-        <input type="hidden" name="template" value={template} />
+        {!planoPro && (
+          <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-500/[0.08] p-4">
+            <p className="text-sm font-semibold text-violet-200">
+              Desbloqueie todos os modelos com o Pro
+            </p>
+            <p className="mt-1 text-xs text-white/50">
+              Tenha acesso aos modelos Serviços e Página de links.
+            </p>
+            <Link
+              href="/dashboard/assinatura"
+              className="mt-3 inline-flex rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-500"
+            >
+              Conhecer o Pro
+            </Link>
+          </div>
+        )}
       </div>
 
       {template === "product" && (
