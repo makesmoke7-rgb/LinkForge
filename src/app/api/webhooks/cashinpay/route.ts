@@ -59,6 +59,101 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
 
+  // Primeiro verifica se o pagamento pertence a uma assinatura Pro.
+  const { data: assinaturaPagamento, error: consultaError } = await admin
+    .from("subscription_payments")
+    .select("id, amount_cents, status")
+    .eq("provider_payment_id", event.providerPaymentId)
+    .maybeSingle();
+
+  if (consultaError) {
+    console.error(
+      "Erro ao consultar pagamento da assinatura:",
+      consultaError.message,
+    );
+
+    return NextResponse.json(
+      { error: "Subscription lookup failed" },
+      { status: 500 },
+    );
+  }
+
+  if (assinaturaPagamento) {
+    // Pagamento de assinatura: nunca encaminhar para a carteira de pedidos.
+    if (assinaturaPagamento.status === "paid") {
+      return NextResponse.json({
+        received: true,
+        result: "subscription_already_paid",
+      });
+    }
+
+    if (event.status === "cancelled") {
+      const { error } = await admin
+        .from("subscription_payments")
+        .update({
+          status: "cancelled",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", assinaturaPagamento.id)
+        .eq("status", "pending");
+
+      if (error) {
+        console.error("Erro ao cancelar pagamento Pro:", error.message);
+        return NextResponse.json(
+          { error: "Subscription cancellation failed" },
+          { status: 500 },
+        );
+      }
+
+      return NextResponse.json({
+        received: true,
+        result: "subscription_cancelled",
+      });
+    }
+
+    // Confere o valor informado no evento e o valor salvo no banco.
+    if (
+      assinaturaPagamento.amount_cents !== 2999 ||
+      event.amountCents !== 2999
+    ) {
+      console.error(
+        "Webhook de assinatura com valor divergente:",
+        event.providerPaymentId,
+      );
+
+      return NextResponse.json(
+        { error: "Subscription amount mismatch" },
+        { status: 400 },
+      );
+    }
+
+    const { data, error } = await admin.rpc(
+      "activate_pro_subscription",
+      {
+        p_payment_id: assinaturaPagamento.id,
+        p_provider_payment_id: event.providerPaymentId,
+      },
+    );
+
+    if (error || data !== true) {
+      console.error(
+        "Erro ao ativar assinatura Pro:",
+        error?.message ?? "Ativação não confirmada",
+      );
+
+      return NextResponse.json(
+        { error: "Subscription activation failed" },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({
+      received: true,
+      result: "subscription_activated",
+    });
+  }
+
+  // Se não for assinatura, mantém o processamento normal dos pedidos.
   const { data, error } = await admin.rpc(
     "process_cashinpay_webhook",
     {
