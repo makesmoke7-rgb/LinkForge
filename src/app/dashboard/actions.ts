@@ -1,4 +1,3 @@
-
 "use server";
 
 import { redirect } from "next/navigation";
@@ -37,6 +36,22 @@ type PageBlock = {
   text_color?: string;
   links?: LinkItem[];
 };
+
+function validarWhatsApp(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+
+  let numero = valor.replace(/\D/g, "");
+
+  if (numero.length === 10 || numero.length === 11) {
+    numero = "55" + numero;
+  }
+
+  if (!/^55[1-9][0-9]9?[0-9]{8}$/.test(numero)) {
+    return null;
+  }
+
+  return numero;
+}
 
 function validarLinks(valor: unknown): LinkItem[] {
   if (!Array.isArray(valor)) {
@@ -87,7 +102,28 @@ function validarLinks(valor: unknown): LinkItem[] {
   });
 }
 
-function validarUrlOpcional(valor: unknown, campo: string): string | undefined {
+function lerLinks(formData: FormData): LinkItem[] {
+  const recebido = formData.get("links");
+
+  if (typeof recebido !== "string" || !recebido.trim()) {
+    return [];
+  }
+
+  let json: unknown;
+
+  try {
+    json = JSON.parse(recebido);
+  } catch {
+    throw new Error("Não foi possível ler a lista de links.");
+  }
+
+  return validarLinks(json);
+}
+
+function validarUrlOpcional(
+  valor: unknown,
+  campo: string
+): string | undefined {
   if (typeof valor !== "string" || !valor.trim()) return undefined;
 
   const texto = valor.trim();
@@ -222,7 +258,9 @@ async function registrarAtividade(
     action,
   });
 
-  if (error) console.error("Erro ao registrar atividade:", error.message);
+  if (error) {
+    console.error("Erro ao registrar atividade:", error.message);
+  }
 }
 
 export async function sair() {
@@ -259,10 +297,7 @@ export async function criarPagina(formData: FormData) {
     (!assinatura.expires_at ||
       new Date(assinatura.expires_at).getTime() > Date.now());
 
-  const planoId = assinaturaValida
-    ? assinatura.plan_id
-    : "free";
-
+  const planoId = assinaturaValida ? assinatura.plan_id : "free";
   const planoPro = planoId === "pro";
 
   const { data: plano, error: planoError } = await supabase
@@ -301,6 +336,9 @@ export async function criarPagina(formData: FormData) {
   const buttonUrl = String(formData.get("button_url") || "").trim();
   const imageUrl = String(formData.get("image_url") || "").trim();
   const priceValue = String(formData.get("price") || "").trim();
+  const sellerWhatsappValue = String(
+    formData.get("seller_whatsapp") || ""
+  ).trim();
 
   const templateValue = String(formData.get("template") || "product");
 
@@ -322,26 +360,51 @@ export async function criarPagina(formData: FormData) {
   const usaCheckoutProprio =
     template === "product" && Number(priceValue) > 0;
 
-  if (!title || (!buttonUrl && !usaCheckoutProprio)) {
+  const links = template === "links" ? lerLinks(formData) : [];
+
+  if (!title) {
+    redirect("/dashboard/criar?erro=campos");
+  }
+
+  if (template === "product") {
+    if (!buttonUrl && !usaCheckoutProprio) {
+      redirect("/dashboard/criar?erro=campos");
+    }
+
+    if (!validarWhatsApp(sellerWhatsappValue)) {
+      redirect("/dashboard/criar?erro=whatsapp");
+    }
+  } else if (template === "links") {
+    if (links.length === 0) {
+      redirect("/dashboard/criar?erro=links");
+    }
+  } else if (!buttonUrl) {
     redirect("/dashboard/criar?erro=campos");
   }
 
   let url: URL | null = null;
 
   if (buttonUrl) {
-    let parsed: URL;
-
     try {
-      parsed = new URL(buttonUrl);
+      url = new URL(buttonUrl);
     } catch {
       redirect("/dashboard/criar?erro=link");
     }
 
-    if (!["http:", "https:"].includes(parsed.protocol)) {
+    if (!url || !["http:", "https:"].includes(url.protocol)) {
       redirect("/dashboard/criar?erro=link");
     }
+  }
 
-    url = parsed;
+  if (imageUrl) {
+    try {
+      const parsedImage = new URL(imageUrl);
+      if (!["http:", "https:"].includes(parsedImage.protocol)) {
+        redirect("/dashboard/criar?erro=link");
+      }
+    } catch {
+      redirect("/dashboard/criar?erro=link");
+    }
   }
 
   const slugBase = title
@@ -358,20 +421,21 @@ export async function criarPagina(formData: FormData) {
     user_id: user.id,
     title,
     slug,
-    button_url: buttonUrl,
+    button_url:
+      template === "links"
+        ? links[0]?.url || null
+        : url?.toString() || null,
     template,
     published: true,
     blocks: [],
   };
 
+  if (template === "product") {
+    pageData.seller_whatsapp = validarWhatsApp(sellerWhatsappValue);
+  }
+
   if (template === "links") {
-    pageData.links = [
-      {
-        id: randomUUID(),
-        title: "Meu link",
-        url: url ? url.toString() : buttonUrl,
-      },
-    ];
+    pageData.links = links;
   }
 
   if (description) pageData.description = description;
@@ -379,9 +443,15 @@ export async function criarPagina(formData: FormData) {
 
   if (priceValue) {
     const price = Number(priceValue);
-
     const cents = reaisToCents(price);
-    if (cents === null || price < 0 || (template === "product" && price > 0 && (cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS))) {
+
+    if (
+      cents === null ||
+      price < 0 ||
+      (template === "product" &&
+        price > 0 &&
+        (cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS))
+    ) {
       redirect("/dashboard/criar?erro=preco");
     }
 
@@ -527,25 +597,99 @@ export async function atualizarPagina(formData: FormData) {
   const imageUrl = String(formData.get("image_url") || "").trim();
   const priceValue = String(formData.get("price") || "").trim();
 
+  const sellerWhatsappValue = String(
+    formData.get("seller_whatsapp") || ""
+  ).trim();
+
   const backgroundColor = String(formData.get("background_color") || "");
   const primaryColor = String(formData.get("primary_color") || "");
   const buttonStyle = String(formData.get("button_style") || "");
 
-  if (!id) throw new Error("Página inválida.");
+  if (!id || !title) {
+    throw new Error("Preencha o nome da página.");
+  }
+
   const { data: paginaAtual, error: paginaAtualError } = await supabase
     .from("pages")
     .select("template")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
+
   if (paginaAtualError || !paginaAtual) {
     throw new Error("Não foi possível localizar esta página.");
   }
 
-  const usaCheckoutProprio = Number(priceValue) > 0;
+  const template = paginaAtual.template;
+  const usaCheckoutProprio =
+    template === "product" && Number(priceValue) > 0;
 
-  if (!id || !title || (!buttonUrl && !usaCheckoutProprio)) {
-    throw new Error("Preencha o nome e o link.");
+  if (template === "product" && !validarWhatsApp(sellerWhatsappValue)) {
+    throw new Error("Informe um WhatsApp válido com DDD.");
+  }
+
+  if (template === "links") {
+    const links = lerLinks(formData);
+
+    if (links.length === 0) {
+      throw new Error("Adicione pelo menos um link à sua página.");
+    }
+
+    if (!/^#[0-9a-fA-F]{6}$/.test(backgroundColor) ||
+        !/^#[0-9a-fA-F]{6}$/.test(primaryColor)) {
+      throw new Error("Cor inválida.");
+    }
+
+    if (!["rounded", "square", "pill"].includes(buttonStyle)) {
+      throw new Error("Formato de botão inválido.");
+    }
+
+    const dadosLinks: Record<string, unknown> = {
+      title,
+      description: description || null,
+      links,
+      button_url: links[0].url,
+      image_url: imageUrl || null,
+      background_color: backgroundColor,
+      primary_color: primaryColor,
+      button_style: buttonStyle,
+    };
+
+    const blocosLinks = formData.get("blocks");
+
+    if (typeof blocosLinks === "string") {
+      try {
+        dadosLinks.blocks = validarBlocos(JSON.parse(blocosLinks));
+      } catch {
+        throw new Error("Não foi possível ler os blocos da página.");
+      }
+    }
+
+    const { data, error } = await supabase
+      .from("pages")
+      .update(dadosLinks)
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .select("id, slug")
+      .maybeSingle();
+
+    if (error) throw new Error("Erro ao salvar: " + error.message);
+    if (!data) throw new Error("Nenhuma página foi atualizada.");
+
+    await registrarAtividade(supabase, user.id, id, title, "edited");
+
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/editar/" + id);
+    revalidatePath("/p/" + data.slug);
+    redirect("/dashboard");
+  }
+
+  if (template === "product" && !buttonUrl && !usaCheckoutProprio) {
+    throw new Error("Informe o link de compra.");
+  }
+
+  if (template !== "product" && !buttonUrl) {
+    throw new Error("Informe o link de contato.");
   }
 
   if (
@@ -573,10 +717,14 @@ export async function atualizarPagina(formData: FormData) {
     }
   }
 
+  if (imageUrl) {
+    validarUrlOpcional(imageUrl, "imagem");
+  }
+
   const dados: Record<string, unknown> = {
     title,
     description: description || null,
-    button_url: buttonUrl,
+    button_url: buttonUrl || null,
     image_url: imageUrl || null,
     price: null,
     background_color: backgroundColor,
@@ -584,23 +732,8 @@ export async function atualizarPagina(formData: FormData) {
     button_style: buttonStyle,
   };
 
-  const linksRecebidos = formData.get("links");
-
-  if (typeof linksRecebidos === "string") {
-    let linksJson: unknown;
-
-    try {
-      linksJson = JSON.parse(linksRecebidos);
-    } catch {
-      throw new Error("Não foi possível ler a lista de links.");
-    }
-
-    const linksValidados = validarLinks(linksJson);
-    dados.links = linksValidados;
-
-    if (linksValidados.length > 0) {
-      dados.button_url = linksValidados[0].url;
-    }
+  if (template === "product") {
+    dados.seller_whatsapp = validarWhatsApp(sellerWhatsappValue);
   }
 
   const blocosRecebidos = formData.get("blocks");
@@ -619,10 +752,18 @@ export async function atualizarPagina(formData: FormData) {
 
   if (priceValue) {
     const price = Number(priceValue);
-
     const cents = reaisToCents(price);
-    if (cents === null || price < 0 || (paginaAtual.template === "product" && price > 0 && (cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS))) {
-      throw new Error("Para produtos com pagamento Pix, o preço deve ser zero ou estar entre R$ 5,00 e R$ 10.000,00.");
+
+    if (
+      cents === null ||
+      price < 0 ||
+      (template === "product" &&
+        price > 0 &&
+        (cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS))
+    ) {
+      throw new Error(
+        "Para produtos com pagamento Pix, o preço deve ser zero ou estar entre R$ 5,00 e R$ 10.000,00."
+      );
     }
 
     dados.price = price;
