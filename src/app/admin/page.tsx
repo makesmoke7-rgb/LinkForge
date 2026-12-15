@@ -1,3 +1,4 @@
+
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -27,6 +28,16 @@ type Administrador = {
   created_at: string;
 };
 
+type VisaoGeral = {
+  total_orders: number;
+  paid_orders: number;
+  pending_orders: number;
+  refunded_orders: number;
+  gross_sales: number | string;
+  platform_revenue: number | string;
+  seller_revenue: number | string;
+};
+
 const statusInfo: Record<string, { label: string; color: string }> = {
   pending: { label: "Pendente", color: "text-yellow-300 bg-yellow-400/10" },
   approved: { label: "Aprovado", color: "text-blue-300 bg-blue-400/10" },
@@ -37,7 +48,7 @@ const statusInfo: Record<string, { label: string; color: string }> = {
 };
 
 function dinheiro(valor: number | string) {
-  return Number(valor).toLocaleString("pt-BR", {
+  return Number(valor || 0).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });
@@ -45,6 +56,23 @@ function dinheiro(valor: number | string) {
 
 function dataFormatada(valor: string) {
   return new Date(valor).toLocaleString("pt-BR");
+}
+
+function Card({
+  titulo,
+  valor,
+  cor = "text-white",
+}: {
+  titulo: string;
+  valor: string | number;
+  cor?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#101119] p-5">
+      <p className="text-sm text-gray-400">{titulo}</p>
+      <p className={`mt-3 text-2xl font-bold ${cor}`}>{valor}</p>
+    </div>
+  );
 }
 
 export default async function AdminPage({
@@ -71,11 +99,16 @@ export default async function AdminPage({
     "is_current_user_owner"
   );
 
-  const { data: saquesData, error: erroSaques } = await supabase.rpc(
-    "admin_list_withdrawals"
-  );
+  const [
+    { data: saquesData, error: erroSaques },
+    { data: visaoData, error: erroVisao },
+  ] = await Promise.all([
+    supabase.rpc("admin_list_withdrawals"),
+    supabase.rpc("admin_platform_overview"),
+  ]);
 
   const saques = (saquesData ?? []) as Saque[];
+  const visao = (visaoData?.[0] ?? null) as VisaoGeral | null;
 
   let administradores: Administrador[] = [];
 
@@ -118,7 +151,7 @@ export default async function AdminPage({
               Painel administrativo
             </h1>
             <p className="mt-2 text-sm text-gray-400">
-              Controle da plataforma, saques e administradores.
+              Controle da plataforma, vendas, saques e administradores.
             </p>
           </div>
 
@@ -142,31 +175,66 @@ export default async function AdminPage({
           </div>
         )}
 
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-white/10 bg-[#101119] p-5">
-            <p className="text-sm text-gray-400">Solicitações</p>
-            <p className="mt-3 text-3xl font-bold">{saques.length}</p>
-          </div>
-
-          <div className="rounded-2xl border border-yellow-400/20 bg-[#101119] p-5">
-            <p className="text-sm text-gray-400">Pendentes</p>
-            <p className="mt-3 text-3xl font-bold text-yellow-300">
-              {pendentes}
+        <section className="space-y-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-400">
+              Desempenho
+            </p>
+            <h2 className="mt-2 text-xl font-bold">
+              Visão geral da plataforma
+            </h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Indicadores gerais dos pedidos e resultados da LINKFORGE.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-green-400/20 bg-[#101119] p-5">
-            <p className="text-sm text-gray-400">Saques pagos</p>
-            <p className="mt-3 text-3xl font-bold text-green-300">
-              {pagos}
+          {erroVisao || !visao ? (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+              Não foi possível carregar os indicadores da plataforma.
+              Verifique a função administrativa no Supabase.
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Card titulo="Total de pedidos" valor={visao.total_orders} />
+                <Card titulo="Pedidos pagos" valor={visao.paid_orders} cor="text-green-300" />
+                <Card titulo="Pedidos pendentes" valor={visao.pending_orders} cor="text-yellow-300" />
+                <Card titulo="Pedidos reembolsados" valor={visao.refunded_orders} cor="text-red-300" />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Card
+                  titulo="Volume de vendas pagas"
+                  valor={dinheiro(visao.gross_sales)}
+                />
+                <Card
+                  titulo="Receita da LINKFORGE"
+                  valor={dinheiro(visao.platform_revenue)}
+                  cor="text-purple-300"
+                />
+                <Card
+                  titulo="Valor dos vendedores"
+                  valor={dinheiro(visao.seller_revenue)}
+                  cor="text-green-300"
+                />
+              </div>
+            </>
+          )}
+        </section>
+
+        <section className="space-y-5 border-t border-white/10 pt-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-400">
+              Financeiro
             </p>
+            <h2 className="mt-2 text-xl font-bold">Controle de saques</h2>
           </div>
 
-          <div className="rounded-2xl border border-purple-400/20 bg-[#101119] p-5">
-            <p className="text-sm text-gray-400">Valor solicitado</p>
-            <p className="mt-3 text-2xl font-bold text-purple-300">
-              {dinheiro(total)}
-            </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card titulo="Solicitações" valor={saques.length} />
+            <Card titulo="Saques pendentes" valor={pendentes} cor="text-yellow-300" />
+            <Card titulo="Saques pagos" valor={pagos} cor="text-green-300" />
+            <Card titulo="Valor solicitado" valor={dinheiro(total)} cor="text-purple-300" />
           </div>
         </section>
 
@@ -206,17 +274,13 @@ export default async function AdminPage({
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm text-gray-400">
-                      Valor solicitado
-                    </p>
+                    <p className="text-sm text-gray-400">Valor solicitado</p>
                     <p className="mt-1 text-3xl font-bold">
                       {dinheiro(saque.amount)}
                     </p>
                   </div>
 
-                  <span
-                    className={`w-fit rounded-full px-4 py-2 text-xs font-semibold ${info.color}`}
-                  >
+                  <span className={`w-fit rounded-full px-4 py-2 text-xs font-semibold ${info.color}`}>
                     {info.label}
                   </span>
                 </div>
@@ -224,44 +288,32 @@ export default async function AdminPage({
                 <div className="grid gap-4 rounded-xl bg-black/20 p-4 sm:grid-cols-2">
                   <div>
                     <p className="text-xs text-gray-500">Nome</p>
-                    <p className="mt-1 break-words text-sm">
-                      {saque.full_name || "Não informado"}
-                    </p>
+                    <p className="mt-1 break-words text-sm">{saque.full_name || "Não informado"}</p>
                   </div>
 
                   <div>
                     <p className="text-xs text-gray-500">CPF</p>
-                    <p className="mt-1 text-sm">
-                      {saque.cpf || "Não informado"}
-                    </p>
+                    <p className="mt-1 text-sm">{saque.cpf || "Não informado"}</p>
                   </div>
 
                   <div>
                     <p className="text-xs text-gray-500">Chave Pix</p>
-                    <p className="mt-1 break-all text-sm">
-                      {saque.pix_key || "Não informada"}
-                    </p>
+                    <p className="mt-1 break-all text-sm">{saque.pix_key || "Não informada"}</p>
                   </div>
 
                   <div>
                     <p className="text-xs text-gray-500">WhatsApp</p>
-                    <p className="mt-1 text-sm">
-                      {saque.whatsapp || "Não informado"}
-                    </p>
+                    <p className="mt-1 text-sm">{saque.whatsapp || "Não informado"}</p>
                   </div>
 
                   <div className="sm:col-span-2">
                     <p className="text-xs text-gray-500">ID do vendedor</p>
-                    <p className="mt-1 break-all font-mono text-xs text-gray-300">
-                      {saque.seller_id}
-                    </p>
+                    <p className="mt-1 break-all font-mono text-xs text-gray-300">{saque.seller_id}</p>
                   </div>
 
                   <div className="sm:col-span-2">
                     <p className="text-xs text-gray-500">ID da solicitação</p>
-                    <p className="mt-1 break-all font-mono text-xs text-gray-300">
-                      {saque.id}
-                    </p>
+                    <p className="mt-1 break-all font-mono text-xs text-gray-300">{saque.id}</p>
                   </div>
                 </div>
 
@@ -315,13 +367,11 @@ export default async function AdminPage({
                     <form action={atualizarSaque} className="space-y-3">
                       <input type="hidden" name="withdrawal_id" value={saque.id} />
                       <input type="hidden" name="status" value="paid" />
-
                       <input
                         name="provider_reference"
                         placeholder="Referência do pagamento (opcional)"
                         className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-purple-500"
                       />
-
                       <button className="rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold hover:bg-green-500">
                         Confirmar Pix pago
                       </button>
@@ -347,25 +397,19 @@ export default async function AdminPage({
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-400">
                 Controle de acesso
               </p>
-              <h2 className="mt-2 text-xl font-bold">
-                Administradores
-              </h2>
+              <h2 className="mt-2 text-xl font-bold">Administradores</h2>
               <p className="mt-1 text-sm text-gray-400">
                 Somente o proprietário pode adicionar ou remover administradores.
               </p>
             </div>
 
-            <form
-              action={adicionarAdministrador}
-              className="flex flex-col gap-3 sm:flex-row"
-            >
+            <form action={adicionarAdministrador} className="flex flex-col gap-3 sm:flex-row">
               <input
                 name="user_id"
                 required
                 placeholder="UID do usuário no Supabase"
                 className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#101119] px-4 py-3 text-sm outline-none focus:border-purple-500"
               />
-
               <button className="rounded-xl bg-purple-600 px-6 py-3 text-sm font-semibold hover:bg-purple-500">
                 Adicionar administrador
               </button>
@@ -388,11 +432,7 @@ export default async function AdminPage({
 
                   {admin.role !== "owner" && (
                     <form action={removerAdministrador}>
-                      <input
-                        type="hidden"
-                        name="user_id"
-                        value={admin.user_id}
-                      />
+                      <input type="hidden" name="user_id" value={admin.user_id} />
                       <button className="rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300 hover:bg-red-500/10">
                         Remover acesso
                       </button>
