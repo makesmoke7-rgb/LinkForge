@@ -14,6 +14,7 @@ const MENSAGENS_ERRO: Record<string, string> = {
   nome: "Informe seu nome completo.",
   email: "Informe um e-mail válido.",
   telefone: "Informe um telefone válido com DDD.",
+  cpf: "Informe um CPF válido.",
   requisicao: "Não foi possível processar o envio. Recarregue a página e tente novamente.",
   indisponivel: "O pagamento ainda não está disponível para esta página.",
   produto: "Esta página não possui um produto à venda.",
@@ -205,6 +206,24 @@ export default async function CheckoutPage({
                     placeholder="(62) 99999-9999"
                     autoComplete="tel"
                     inputMode="tel"
+                    className={campo}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="buyer_document" className="mb-2 block text-sm font-medium text-white/75">
+                    CPF
+                  </label>
+                  <input
+                    id="buyer_document"
+                    name="buyer_document"
+                    type="text"
+                    required
+                    minLength={11}
+                    maxLength={14}
+                    placeholder="000.000.000-00"
+                    inputMode="numeric"
+                    autoComplete="off"
                     className={campo}
                   />
                 </div>
