@@ -1,0 +1,413 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import {
+  atualizarSaque,
+  adicionarAdministrador,
+  removerAdministrador,
+} from "./actions";
+
+type Saque = {
+  id: string;
+  seller_id: string;
+  amount: number | string;
+  status: string;
+  full_name: string | null;
+  cpf: string | null;
+  pix_key: string | null;
+  whatsapp: string | null;
+  admin_note: string | null;
+  created_at: string;
+  updated_at: string;
+  processed_at: string | null;
+};
+
+type Administrador = {
+  user_id: string;
+  role: string;
+  created_at: string;
+};
+
+const statusInfo: Record<string, { label: string; color: string }> = {
+  pending: { label: "Pendente", color: "text-yellow-300 bg-yellow-400/10" },
+  approved: { label: "Aprovado", color: "text-blue-300 bg-blue-400/10" },
+  processing: { label: "Em processamento", color: "text-purple-300 bg-purple-400/10" },
+  paid: { label: "Pago", color: "text-green-300 bg-green-400/10" },
+  rejected: { label: "Rejeitado", color: "text-red-300 bg-red-400/10" },
+  failed: { label: "Falhou", color: "text-red-300 bg-red-400/10" },
+};
+
+function dinheiro(valor: number | string) {
+  return Number(valor).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
+
+function dataFormatada(valor: string) {
+  return new Date(valor).toLocaleString("pt-BR");
+}
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sucesso?: string; erro?: string }>;
+}) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const { data: autorizado, error: erroAutorizacao } =
+    await supabase.rpc("is_current_user_admin");
+
+  if (erroAutorizacao || autorizado !== true) {
+    redirect("/dashboard");
+  }
+
+  const { data: proprietario } = await supabase.rpc(
+    "is_current_user_owner"
+  );
+
+  const { data: saquesData, error: erroSaques } = await supabase.rpc(
+    "admin_list_withdrawals"
+  );
+
+  const saques = (saquesData ?? []) as Saque[];
+
+  let administradores: Administrador[] = [];
+
+  if (proprietario === true) {
+    const { data } = await supabase.rpc("list_admins");
+    administradores = (data ?? []) as Administrador[];
+  }
+
+  const params = await searchParams;
+
+  const pendentes = saques.filter((s) => s.status === "pending").length;
+  const pagos = saques.filter((s) => s.status === "paid").length;
+  const total = saques.reduce((soma, s) => soma + Number(s.amount), 0);
+
+  const mensagens: Record<string, string> = {
+    "saque-atualizado": "Solicitação de saque atualizada.",
+    "admin-adicionado": "Administrador adicionado.",
+    "admin-removido": "Administrador removido.",
+  };
+
+  const erros: Record<string, string> = {
+    "dados-invalidos": "Os dados enviados são inválidos.",
+    "limite-texto": "Um dos campos ultrapassou o limite permitido.",
+    "nao-foi-possivel-atualizar": "Não foi possível atualizar o saque.",
+    "uid-invalido": "O UID informado não é válido.",
+    "nao-foi-possivel-adicionar": "Não foi possível adicionar o administrador. Confira se o usuário existe.",
+    "nao-foi-possivel-remover": "Não foi possível remover o administrador.",
+  };
+
+  return (
+    <main className="min-h-screen bg-[#08090d] px-4 py-8 text-white md:px-8">
+      <div className="mx-auto max-w-7xl space-y-8">
+
+        <header className="flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-purple-400">
+              LINKFORGE CONTROL
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+              Painel administrativo
+            </h1>
+            <p className="mt-2 text-sm text-gray-400">
+              Controle da plataforma, saques e administradores.
+            </p>
+          </div>
+
+          <a
+            href="/dashboard"
+            className="w-fit rounded-xl border border-white/10 px-5 py-3 text-sm text-gray-300 transition hover:bg-white/5"
+          >
+            Voltar ao painel
+          </a>
+        </header>
+
+        {params.sucesso && mensagens[params.sucesso] && (
+          <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-300">
+            {mensagens[params.sucesso]}
+          </div>
+        )}
+
+        {params.erro && erros[params.erro] && (
+          <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+            {erros[params.erro]}
+          </div>
+        )}
+
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-white/10 bg-[#101119] p-5">
+            <p className="text-sm text-gray-400">Solicitações</p>
+            <p className="mt-3 text-3xl font-bold">{saques.length}</p>
+          </div>
+
+          <div className="rounded-2xl border border-yellow-400/20 bg-[#101119] p-5">
+            <p className="text-sm text-gray-400">Pendentes</p>
+            <p className="mt-3 text-3xl font-bold text-yellow-300">
+              {pendentes}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-green-400/20 bg-[#101119] p-5">
+            <p className="text-sm text-gray-400">Saques pagos</p>
+            <p className="mt-3 text-3xl font-bold text-green-300">
+              {pagos}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-purple-400/20 bg-[#101119] p-5">
+            <p className="text-sm text-gray-400">Valor solicitado</p>
+            <p className="mt-3 text-2xl font-bold text-purple-300">
+              {dinheiro(total)}
+            </p>
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <div>
+            <h2 className="text-xl font-bold">Solicitações de saque</h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Analise os dados e atualize o andamento dos pagamentos.
+            </p>
+          </div>
+
+          {erroSaques && (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+              Não foi possível carregar as solicitações de saque.
+            </div>
+          )}
+
+          {!erroSaques && saques.length === 0 && (
+            <div className="rounded-2xl border border-white/10 bg-[#101119] p-8 text-center">
+              <p className="font-semibold">Nenhuma solicitação encontrada</p>
+              <p className="mt-2 text-sm text-gray-400">
+                Quando um vendedor solicitar um saque, ele aparecerá aqui.
+              </p>
+            </div>
+          )}
+
+          {saques.map((saque) => {
+            const info = statusInfo[saque.status] ?? {
+              label: saque.status,
+              color: "text-gray-300 bg-white/10",
+            };
+
+            return (
+              <article
+                key={saque.id}
+                className="space-y-5 rounded-2xl border border-white/10 bg-[#101119] p-5 md:p-6"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm text-gray-400">
+                      Valor solicitado
+                    </p>
+                    <p className="mt-1 text-3xl font-bold">
+                      {dinheiro(saque.amount)}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`w-fit rounded-full px-4 py-2 text-xs font-semibold ${info.color}`}
+                  >
+                    {info.label}
+                  </span>
+                </div>
+
+                <div className="grid gap-4 rounded-xl bg-black/20 p-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-xs text-gray-500">Nome</p>
+                    <p className="mt-1 break-words text-sm">
+                      {saque.full_name || "Não informado"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-gray-500">CPF</p>
+                    <p className="mt-1 text-sm">
+                      {saque.cpf || "Não informado"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-gray-500">Chave Pix</p>
+                    <p className="mt-1 break-all text-sm">
+                      {saque.pix_key || "Não informada"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-gray-500">WhatsApp</p>
+                    <p className="mt-1 text-sm">
+                      {saque.whatsapp || "Não informado"}
+                    </p>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <p className="text-xs text-gray-500">ID do vendedor</p>
+                    <p className="mt-1 break-all font-mono text-xs text-gray-300">
+                      {saque.seller_id}
+                    </p>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <p className="text-xs text-gray-500">ID da solicitação</p>
+                    <p className="mt-1 break-all font-mono text-xs text-gray-300">
+                      {saque.id}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  Solicitado em: {dataFormatada(saque.created_at)}
+                </p>
+
+                {saque.admin_note && (
+                  <div className="rounded-xl border border-white/10 p-3">
+                    <p className="text-xs text-gray-500">Observação administrativa</p>
+                    <p className="mt-1 text-sm">{saque.admin_note}</p>
+                  </div>
+                )}
+
+                {saque.status === "pending" && (
+                  <div className="flex flex-wrap gap-3">
+                    <form action={atualizarSaque}>
+                      <input type="hidden" name="withdrawal_id" value={saque.id} />
+                      <input type="hidden" name="status" value="approved" />
+                      <button className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500">
+                        Aprovar saque
+                      </button>
+                    </form>
+
+                    <form action={atualizarSaque}>
+                      <input type="hidden" name="withdrawal_id" value={saque.id} />
+                      <input type="hidden" name="status" value="rejected" />
+                      <button className="rounded-xl border border-red-500/30 px-5 py-3 text-sm font-semibold text-red-300 transition hover:bg-red-500/10">
+                        Rejeitar
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {saque.status === "approved" && (
+                  <form action={atualizarSaque}>
+                    <input type="hidden" name="withdrawal_id" value={saque.id} />
+                    <input type="hidden" name="status" value="processing" />
+                    <button className="rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold hover:bg-purple-500">
+                      Iniciar processamento
+                    </button>
+                  </form>
+                )}
+
+                {saque.status === "processing" && (
+                  <div className="space-y-3">
+                    <p className="text-sm text-yellow-300">
+                      Confirme o pagamento Pix antes de marcar como pago.
+                    </p>
+
+                    <form action={atualizarSaque} className="space-y-3">
+                      <input type="hidden" name="withdrawal_id" value={saque.id} />
+                      <input type="hidden" name="status" value="paid" />
+
+                      <input
+                        name="provider_reference"
+                        placeholder="Referência do pagamento (opcional)"
+                        className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-purple-500"
+                      />
+
+                      <button className="rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold hover:bg-green-500">
+                        Confirmar Pix pago
+                      </button>
+                    </form>
+
+                    <form action={atualizarSaque}>
+                      <input type="hidden" name="withdrawal_id" value={saque.id} />
+                      <input type="hidden" name="status" value="failed" />
+                      <button className="rounded-xl border border-red-500/30 px-5 py-3 text-sm text-red-300 hover:bg-red-500/10">
+                        Marcar como falhou
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </section>
+
+        {proprietario === true && (
+          <section className="space-y-5 border-t border-white/10 pt-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-400">
+                Controle de acesso
+              </p>
+              <h2 className="mt-2 text-xl font-bold">
+                Administradores
+              </h2>
+              <p className="mt-1 text-sm text-gray-400">
+                Somente o proprietário pode adicionar ou remover administradores.
+              </p>
+            </div>
+
+            <form
+              action={adicionarAdministrador}
+              className="flex flex-col gap-3 sm:flex-row"
+            >
+              <input
+                name="user_id"
+                required
+                placeholder="UID do usuário no Supabase"
+                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#101119] px-4 py-3 text-sm outline-none focus:border-purple-500"
+              />
+
+              <button className="rounded-xl bg-purple-600 px-6 py-3 text-sm font-semibold hover:bg-purple-500">
+                Adicionar administrador
+              </button>
+            </form>
+
+            <div className="space-y-3">
+              {administradores.map((admin) => (
+                <div
+                  key={admin.user_id}
+                  className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#101119] p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <p className="font-semibold">
+                      {admin.role === "owner" ? "Proprietário" : "Administrador"}
+                    </p>
+                    <p className="mt-1 break-all font-mono text-xs text-gray-400">
+                      {admin.user_id}
+                    </p>
+                  </div>
+
+                  {admin.role !== "owner" && (
+                    <form action={removerAdministrador}>
+                      <input
+                        type="hidden"
+                        name="user_id"
+                        value={admin.user_id}
+                      />
+                      <button className="rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300 hover:bg-red-500/10">
+                        Remover acesso
+                      </button>
+                    </form>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <footer className="border-t border-white/10 pt-5 text-center text-xs text-gray-500">
+          LINKFORGE CONTROL · Área administrativa restrita
+        </footer>
+      </div>
+    </main>
+  );
+}
