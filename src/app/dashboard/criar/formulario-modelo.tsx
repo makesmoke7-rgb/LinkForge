@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -98,8 +97,11 @@ export default function FormularioModelo({
           <ImageUpload />
 
           <label className="block text-sm">
-            Link de compra
-            <input name="button_url" type="url" required placeholder="https://..." className={campo} />
+            Link de compra (opcional)
+            <input name="button_url" type="url" placeholder="https://..." className={campo} />
+            <span className="mt-1 block text-xs text-white/50">
+              Deixe em branco para vender pelo checkout Pix do LinkForge (precisa ter preço).
+            </span>
           </label>
         </>
       )}
