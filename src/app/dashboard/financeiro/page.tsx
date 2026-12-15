@@ -33,6 +33,14 @@ type Movimentacao = {
   created_at: string;
 };
 
+type Saque = {
+  id: string;
+  amount: number | string;
+  status: string;
+  created_at: string;
+  admin_note: string | null;
+};
+
 const TIPO_MOVIMENTACAO: Record<string, string> = {
   sale_credit: "Venda recebida",
   withdrawal_debit: "Saque",
@@ -63,6 +71,33 @@ const COR_STATUS: Record<OrderStatus, string> = {
   refunded: "border-rose-400/25 bg-rose-400/10 text-rose-300",
 };
 
+const STATUS_SAQUE: Record<string, { label: string; style: string }> = {
+  pending: {
+    label: "Pendente",
+    style: "border-amber-400/25 bg-amber-400/10 text-amber-300",
+  },
+  approved: {
+    label: "Aprovado",
+    style: "border-sky-400/25 bg-sky-400/10 text-sky-300",
+  },
+  processing: {
+    label: "Em processamento",
+    style: "border-violet-400/25 bg-violet-400/10 text-violet-300",
+  },
+  paid: {
+    label: "Pago",
+    style: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
+  },
+  rejected: {
+    label: "Rejeitado",
+    style: "border-rose-400/25 bg-rose-400/10 text-rose-300",
+  },
+  failed: {
+    label: "Falha no pagamento",
+    style: "border-rose-400/25 bg-rose-400/10 text-rose-300",
+  },
+};
+
 function formatarData(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", {
     timeZone: "America/Sao_Paulo",
@@ -83,11 +118,20 @@ export default async function FinanceiroPage() {
   const [
     { data: saldoData, error: saldoError },
     { data: movimentacoesData, error: movimentacoesError },
+    { data: saquesData, error: saquesError },
   ] = await Promise.all([
     supabase.rpc("get_wallet_balance"),
+
     supabase
       .from("wallet_transactions")
       .select("id, type, amount, description, created_at")
+      .eq("seller_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+
+    supabase
+      .from("withdrawal_requests")
+      .select("id, amount, status, created_at, admin_note")
       .eq("seller_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20),
@@ -104,12 +148,18 @@ export default async function FinanceiroPage() {
     );
   }
 
+  if (saquesError) {
+    console.error("Erro ao carregar saques:", saquesError.message);
+  }
+
   const saldo: SaldoCarteira | null = Array.isArray(saldoData)
     ? (saldoData[0] as SaldoCarteira | undefined) ?? null
     : (saldoData as SaldoCarteira | null);
 
   const movimentacoes: Movimentacao[] =
     movimentacoesData ?? [];
+
+  const saques: Saque[] = saquesData ?? [];
 
   const { data, error } = await supabase
     .from("orders")
@@ -245,8 +295,89 @@ export default async function FinanceiroPage() {
           )}
         </section>
 
-        {/* FORMULÁRIO DE SAQUE */}
         <FormularioSaque />
+
+        <section className="mt-8">
+          <div className="mb-4">
+            <h2 className="text-lg font-semibold">
+              Histórico de saques
+            </h2>
+
+            <p className="mt-1 text-sm text-white/45">
+              Acompanhe o andamento das suas solicitações de retirada.
+            </p>
+          </div>
+
+          {saquesError ? (
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-200">
+              Não foi possível carregar o histórico de saques.
+            </div>
+          ) : saques.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center">
+              <p className="font-medium text-white/75">
+                Nenhuma solicitação de saque
+              </p>
+
+              <p className="mt-2 text-sm text-white/40">
+                Quando você solicitar um saque, ele aparecerá aqui.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {saques.map((saque) => {
+                const status = STATUS_SAQUE[saque.status] ?? {
+                  label: saque.status,
+                  style:
+                    "border-white/15 bg-white/5 text-white/60",
+                };
+
+                return (
+                  <article
+                    key={saque.id}
+                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs text-white/40">
+                          Valor solicitado
+                        </p>
+
+                        <p className="mt-1 text-xl font-bold">
+                          {formatBRL(cents(saque.amount))}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`inline-flex rounded-full border px-3 py-1.5 text-xs font-semibold ${status.style}`}
+                      >
+                        {status.label}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 border-t border-white/10 pt-3">
+                      <p className="text-xs text-white/45">
+                        Solicitação realizada em{" "}
+                        {formatarData(saque.created_at)}
+                      </p>
+
+                      {saque.admin_note && (
+                        <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+                          <p className="text-xs font-semibold text-white/50">
+                            Observação
+                          </p>
+
+                          <p className="mt-1 text-sm text-white/75">
+                            {saque.admin_note}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         <section className="mt-8">
           <h2 className="text-lg font-semibold">
