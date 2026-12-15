@@ -94,7 +94,7 @@ export default async function FinanceiroPage() {
 
   const saldo: SaldoCarteira | null = Array.isArray(saldoData)
     ? (saldoData[0] as SaldoCarteira | undefined) ?? null
-    : null;
+    : (saldoData as SaldoCarteira | null);
 
   const movimentacoes: Movimentacao[] = movimentacoesData ?? [];
 
@@ -175,7 +175,7 @@ export default async function FinanceiroPage() {
 
           {saldoError || !saldo ? (
             <div className="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-200">
-              NÃ£o foi possÃ­vel carregar o saldo da carteira agora.
+              <p>Falha ao carregar saldo: {saldoError?.message || "A funÃ§Ã£o nÃ£o retornou dados."}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -206,8 +206,8 @@ export default async function FinanceiroPage() {
         <section className="mt-8">
           <h2 className="text-lg font-semibold">MovimentaÃ§Ãµes da carteira</h2>
           {movimentacoesError ? (
-            <p className="mt-3 text-sm text-amber-200">
-              NÃ£o foi possÃ­vel carregar o histÃ³rico da carteira.
+            <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-200">
+              Falha ao carregar movimentaÃ§Ãµes: {movimentacoesError.message}
             </p>
           ) : movimentacoes.length === 0 ? (
             <div className="mt-3 rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">
@@ -251,7 +251,7 @@ export default async function FinanceiroPage() {
             role="alert"
             className="mt-6 rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"
           >
-            NÃ£o foi possÃ­vel carregar seus pedidos agora. Tente novamente em instantes.
+            Falha ao carregar pedidos: {error.message}
           </div>
         )}
 
