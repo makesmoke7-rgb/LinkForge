@@ -17,8 +17,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 const SLUG_RE = /^[a-z0-9-]{1,80}$/;
 
-function voltar(slug: string, erro: string): never {
-  redirect(`/checkout/${slug}?erro=${erro}`);
+// DIAGNÓSTICO TEMPORÁRIO: o motivo vai no endereço (&d=...). Remover depois dos testes.
+function voltar(slug: string, erro: string, detalhe?: string): never {
+  const extra = detalhe
+    ? `&d=${encodeURIComponent(detalhe.slice(0, 160))}`
+    : "";
+  redirect(`/checkout/${slug}?erro=${erro}${extra}`);
 }
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -95,8 +99,9 @@ export async function criarPedido(formData: FormData) {
     fee = await getSellerFee(pagina.user_id);
     amounts = calculateOrderAmounts({ grossCents, feePercentage: fee.feePercentage });
   } catch (e) {
-    console.error("Erro ao calcular pedido:", e instanceof Error ? e.message : "desconhecido");
-    voltar(slug, "erro");
+    const msg = e instanceof Error ? e.message : "desconhecido";
+    console.error("Erro ao calcular pedido:", msg);
+    voltar(slug, "erro", `calculo: ${msg}`);
   }
 
   const admin = createAdminClient();
@@ -153,8 +158,9 @@ export async function criarPedido(formData: FormData) {
         }
       }
       if (!orderId) {
-        console.error("Erro ao criar pedido:", error?.message ?? "sem retorno");
-        voltar(slug, "erro");
+        const msg = error?.message ?? "sem retorno";
+        console.error("Erro ao criar pedido:", msg);
+        voltar(slug, "erro", `pedido: ${msg}`);
       }
     } else {
       orderId = novo.id;
@@ -179,9 +185,10 @@ export async function criarPedido(formData: FormData) {
       idempotencyKey: key,
     });
   } catch (e) {
-    console.error("Falha ao criar cobrança:", e instanceof Error ? e.message : "desconhecido");
+    const msg = e instanceof Error ? e.message : "desconhecido";
+    console.error("Falha ao criar cobrança:", msg);
     await cancelarPedido(admin, orderId, "falha_ao_criar_cobranca");
-    voltar(slug, "cobranca");
+    voltar(slug, "cobranca", msg);
   }
 
   const { error: vinculoError } = await admin
@@ -192,7 +199,7 @@ export async function criarPedido(formData: FormData) {
 
   if (vinculoError) {
     console.error("Erro ao vincular pagamento ao pedido:", vinculoError.message);
-    voltar(slug, "erro");
+    voltar(slug, "erro", `vinculo: ${vinculoError.message}`);
   }
 
   await registrarEvento(admin, orderId, "charge_created", "pending", {
