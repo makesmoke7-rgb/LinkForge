@@ -285,7 +285,7 @@ export default async function DashboardPage() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <PlanoBadge />
+            <PlanoBadge userId={user.id} />
 
             <div className="hidden items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-2 sm:flex">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
