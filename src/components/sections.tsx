@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import { CtaLink, Icon, Logo, type IconName } from "./ui";
 import { HeroStage, Phone, type Variant } from "./mockups";
@@ -159,8 +160,21 @@ export function Features() {
 }
 
 /* ───────────── PLANOS ───────────── */
-const FREE = ["1 página publicada", "Templates básicos", "Personalização", "Link LINKFORGE", "Estatísticas básicas"];
-const PRO = ["Até 10 páginas", "Todos os templates", "Sem marca LINKFORGE", "Estatísticas ampliadas"];
+const FREE = [
+  "Até 3 páginas",
+  "Templates básicos",
+  "Personalização das páginas",
+  "Taxa de 10% por venda",
+  "Estatísticas básicas",
+];
+
+const PRO = [
+  "Até 20 páginas",
+  "Todos os templates",
+  "Remoção da marca LINKFORGE",
+  "Taxa reduzida de 5% por venda",
+  "Estatísticas ampliadas",
+];
 
 function Lista({ itens }: { itens: string[] }) {
   return (
@@ -178,23 +192,35 @@ function Lista({ itens }: { itens: string[] }) {
 }
 
 export function Plans() {
+  const destinoPro = "/login?modo=cadastro&redirect=%2Fdashboard%2Fassinatura";
+
   return (
     <section id="planos" className="scroll-mt-20 border-t border-white/[0.06] py-20 md:py-28">
-      <SectionHead eyebrow="Planos" title={<>Comece de graça. <span className="text-forge">Cresça quando quiser.</span></>}>
-        Valores em fase de validação.
+      <SectionHead
+        eyebrow="Planos"
+        title={<>Comece de graça. <span className="text-forge">Cresça quando quiser.</span></>}
+      >
+        Escolha o plano ideal para o seu negócio.
       </SectionHead>
+
       <div className="mx-auto mt-14 grid max-w-4xl gap-6 px-5 md:grid-cols-2">
         <Reveal className="h-full">
           <div className="card flex h-full flex-col p-8">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-semibold">FREE</h3>
-              <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/45">Plano inicial</span>
+              <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/45">
+                Plano gratuito
+              </span>
             </div>
+
             <p className="mt-6 font-display text-5xl font-semibold">R$ 0</p>
+
             <Lista itens={FREE} />
+
             <div className="mt-auto pt-10">
-              <CtaLink href={ROTAS.cadastro} className="btn btn-ghost w-full">Quero experimentar</CtaLink>
-              {!ROTAS.cadastro && <p className="mt-3 text-center text-xs text-white/45">Cadastro abrirá em breve.</p>}
+              <CtaLink href={ROTAS.cadastro} className="btn btn-ghost w-full">
+                Começar gratuitamente
+              </CtaLink>
             </div>
           </div>
         </Reveal>
@@ -202,19 +228,35 @@ export function Plans() {
         <Reveal delay={120} className="h-full">
           <div
             className="h-full rounded-3xl p-px shadow-[0_30px_80px_-40px_rgba(255,100,80,0.55)] transition duration-500 hover:-translate-y-1.5"
-            style={{ background: "linear-gradient(160deg,#ffc56b,#ff4d8d 50%,rgb(255 255 255 / .08))" }}
+            style={{
+              background: "linear-gradient(160deg,#ffc56b,#ff4d8d 50%,rgb(255 255 255 / .08))",
+            }}
           >
             <div className="flex h-full flex-col rounded-[calc(1.5rem-1px)] bg-ink-2 p-8">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-xl font-semibold">PRO</h3>
-                <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold">Em breve</span>
+
+                <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold">
+                  Mais completo
+                </span>
               </div>
+
               <p className="mt-6 font-display text-5xl font-semibold">
-                R$ 29,90<span className="ml-1 text-base font-normal text-white/50">/mês</span>
+                R$ 29,99
+                <span className="ml-1 text-base font-normal text-white/50">/ 30 dias</span>
               </p>
+
               <Lista itens={PRO} />
+
               <div className="mt-auto pt-10">
-                <button type="button" disabled className="btn btn-ghost w-full cursor-not-allowed opacity-60">Em breve</button>
+                <CtaLink href={destinoPro} className="btn btn-primary w-full">
+                  Assinar Pro — R$ 29,99
+                  <Icon name="arrow" className="h-4 w-4" />
+                </CtaLink>
+
+                <p className="mt-3 text-center text-xs text-white/40">
+                  Pagamento via Pix. Ativação após confirmação.
+                </p>
               </div>
             </div>
           </div>
