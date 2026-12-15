@@ -60,14 +60,14 @@ const tipos: {
   icon: string;
   descricao: string;
 }[] = [
-  { type: "heading", nome: "Título", icon: "T", descricao: "Título de destaque" },
-  { type: "text", nome: "Texto", icon: "¶", descricao: "Parágrafos e informações" },
-  { type: "image", nome: "Imagem", icon: "▧", descricao: "Imagem personalizada" },
-  { type: "button", nome: "Botão", icon: "↗", descricao: "Botão com link externo" },
-  { type: "video", nome: "Vídeo", icon: "▶", descricao: "Link para vídeo" },
-  { type: "links", nome: "Lista de links", icon: "☷", descricao: "Vários links em sequência" },
-  { type: "divider", nome: "Divisor", icon: "—", descricao: "Separar seções" },
-  { type: "spacer", nome: "Espaçamento", icon: "↕", descricao: "Criar espaço entre blocos" },
+  { type: "heading", nome: "TÃ­tulo", icon: "T", descricao: "TÃ­tulo de destaque" },
+  { type: "text", nome: "Texto", icon: "Â¶", descricao: "ParÃ¡grafos e informaÃ§Ãµes" },
+  { type: "image", nome: "Imagem", icon: "â§", descricao: "Imagem personalizada" },
+  { type: "button", nome: "BotÃ£o", icon: "â", descricao: "BotÃ£o com link externo" },
+  { type: "video", nome: "VÃ­deo", icon: "â¶", descricao: "Link para vÃ­deo" },
+  { type: "links", nome: "Lista de links", icon: "â·", descricao: "VÃ¡rios links em sequÃªncia" },
+  { type: "divider", nome: "Divisor", icon: "â", descricao: "Separar seÃ§Ãµes" },
+  { type: "spacer", nome: "EspaÃ§amento", icon: "â", descricao: "Criar espaÃ§o entre blocos" },
 ];
 
 const inputClass =
@@ -86,7 +86,7 @@ function novoBloco(type: BlockType): Block {
 
   switch (type) {
     case "heading":
-      return { ...base, content: "Novo título" };
+      return { ...base, content: "Novo tÃ­tulo" };
     case "text":
       return { ...base, content: "Escreva seu texto aqui." };
     case "image":
@@ -172,13 +172,13 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setBlockUploadMessage("Selecione um arquivo de imagem válido.");
+      setBlockUploadMessage("Selecione um arquivo de imagem vÃ¡lido.");
       event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setBlockUploadMessage("A imagem deve ter no máximo 5 MB.");
+      setBlockUploadMessage("A imagem deve ter no mÃ¡ximo 5 MB.");
       event.target.value = "";
       return;
     }
@@ -195,7 +195,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
       } = await supabase.auth.getUser();
 
       if (authError || !user) {
-        throw new Error("Sua sessão expirou. Faça login novamente.");
+        throw new Error("Sua sessÃ£o expirou. FaÃ§a login novamente.");
       }
 
       const extensionFromName = file.name.split(".").pop()?.toLowerCase() || "";
@@ -321,7 +321,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
             textAlign: alignment,
           }}
         >
-          {block.content || "Seu título"}
+          {block.content || "Seu tÃ­tulo"}
         </h2>
       );
     }
@@ -335,7 +335,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
             textAlign: alignment,
           }}
         >
-          {block.content || "Seu texto aparecerá aqui."}
+          {block.content || "Seu texto aparecerÃ¡ aqui."}
         </p>
       );
     }
@@ -372,7 +372,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                     : buttonRadius,
             }}
           >
-            {block.title || "Seu botão"}
+            {block.title || "Seu botÃ£o"}
           </div>
         </div>
       );
@@ -381,9 +381,9 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
     if (block.type === "video") {
       return (
         <div className="rounded-xl border border-white/10 bg-black/30 p-6 text-center">
-          <span className="text-3xl text-purple-300">▶</span>
+          <span className="text-3xl text-purple-300">â¶</span>
           <p className="mt-2 text-sm text-white/60">
-            {block.url ? "Vídeo configurado" : "Adicione o endereço do vídeo"}
+            {block.url ? "VÃ­deo configurado" : "Adicione o endereÃ§o do vÃ­deo"}
           </p>
         </div>
       );
@@ -465,7 +465,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
             {title}
           </p>
           <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-emerald-400">
-            ● Editor ativo
+            â Editor ativo
           </p>
         </div>
 
@@ -474,7 +474,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
           form="editor-form"
           className="rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-3 text-xs font-black shadow-[0_5px_25px_rgba(147,51,234,0.25)] transition hover:brightness-110 active:scale-[0.98] sm:px-6 sm:text-sm"
         >
-          Salvar página
+          Salvar pÃ¡gina
         </button>
       </header>
 
@@ -498,9 +498,9 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
           <aside className="min-w-0 border-b border-white/10 bg-[#10111a]/90 lg:border-b-0 lg:border-r">
             <div className="grid grid-cols-3 gap-2 border-b border-white/10 p-3 sm:p-4">
               {[
-                { id: "blocos", label: "Elementos", icon: "▦" },
-                { id: "conteudo", label: "Conteúdo", icon: "◈" },
-                { id: "design", label: "Design", icon: "◉" },
+                { id: "blocos", label: "Elementos", icon: "â¦" },
+                { id: "conteudo", label: "ConteÃºdo", icon: "â" },
+                { id: "design", label: "Design", icon: "â" },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -526,7 +526,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                       CONSTRUTOR
                     </p>
                     <h2 className="mt-2 text-xl font-black tracking-tight">
-                      Elementos da página
+                      Elementos da pÃ¡gina
                     </h2>
                     <p className="mt-2 text-xs leading-5 text-white/40">
                       Adicione componentes e personalize cada detalhe.
@@ -558,7 +558,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                   <div className="rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-500/[0.08] to-transparent p-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-purple-200">
-                        Estrutura da página
+                        Estrutura da pÃ¡gina
                       </span>
                       <span className="rounded-lg bg-purple-500/15 px-2 py-1 text-[10px] font-bold text-purple-300">
                         {blocks.length}/50
@@ -571,7 +571,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                           +
                         </div>
                         <p className="mt-3 text-xs text-white/45">
-                          Sua página está pronta para receber elementos.
+                          Sua pÃ¡gina estÃ¡ pronta para receber elementos.
                         </p>
                       </div>
                     ) : (
@@ -596,7 +596,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                                 className="min-w-0 flex-1 px-1 text-left"
                               >
                                 <span className="block text-[9px] text-white/35">
-                                  {String(index + 1).padStart(2, "0")} · {item?.nome}
+                                  {String(index + 1).padStart(2, "0")} Â· {item?.nome}
                                 </span>
                                 <span className="mt-1 block truncate text-xs font-semibold text-white/85">
                                   {block.content ||
@@ -612,7 +612,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                                 disabled={index === 0}
                                 className="rounded-lg px-2 py-2 text-xs text-white/50 transition hover:bg-white/10 disabled:opacity-20"
                               >
-                                ↑
+                                â
                               </button>
                               <button
                                 type="button"
@@ -621,7 +621,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                                 disabled={index === blocks.length - 1}
                                 className="rounded-lg px-2 py-2 text-xs text-white/50 transition hover:bg-white/10 disabled:opacity-20"
                               >
-                                ↓
+                                â
                               </button>
                               <button
                                 type="button"
@@ -629,7 +629,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                                 onClick={() => excluirBloco(block.id)}
                                 className="rounded-lg px-2 py-2 text-sm text-red-400 transition hover:bg-red-500/10"
                               >
-                                ×
+                                Ã
                               </button>
                             </div>
                           );
@@ -643,7 +643,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-purple-400">
-                            PERSONALIZAÇÃO
+                            PERSONALIZAÃÃO
                           </p>
                           <h3 className="mt-1 text-sm font-black">
                             {tipos.find(
@@ -664,7 +664,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                         blocoSelecionado.type === "text") && (
                         <label className={labelClass}>
                           {blocoSelecionado.type === "heading"
-                            ? "Título"
+                            ? "TÃ­tulo"
                             : "Texto"}
                           <textarea
                             rows={
@@ -685,7 +685,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                       {blocoSelecionado.type === "button" && (
                         <>
                           <label className={labelClass}>
-                            Texto do botão
+                            Texto do botÃ£o
                             <input
                               value={blocoSelecionado.title || ""}
                               onChange={(e) =>
@@ -697,7 +697,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                             />
                           </label>
                           <label className={labelClass}>
-                            Endereço do botão
+                            EndereÃ§o do botÃ£o
                             <input
                               type="url"
                               value={blocoSelecionado.url || ""}
@@ -720,14 +720,14 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                               Enviar imagem da galeria
                             </label>
                             <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-purple-400/40 bg-purple-500/[0.07] px-4 py-5 text-center transition hover:border-purple-300 hover:bg-purple-500/10">
-                              <span className="text-2xl text-purple-300">＋</span>
+                              <span className="text-2xl text-purple-300">ï¼</span>
                               <span className="mt-2 text-xs font-bold text-white">
                                 {uploadingBlockId === blocoSelecionado.id
                                   ? "Enviando imagem..."
                                   : "Escolher imagem"}
                               </span>
                               <span className="mt-1 text-[10px] text-white/40">
-                                JPG, PNG, WEBP ou GIF · até 5 MB
+                                JPG, PNG, WEBP ou GIF Â· atÃ© 5 MB
                               </span>
                               <input
                                 type="file"
@@ -760,7 +760,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                             <div className="overflow-hidden rounded-xl border border-white/10 bg-black/20 p-2">
                               <img
                                 src={blocoSelecionado.image_url}
-                                alt="Prévia da imagem do bloco"
+                                alt="PrÃ©via da imagem do bloco"
                                 className="max-h-40 w-full rounded-lg object-contain"
                               />
                               <button
@@ -778,7 +778,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                           )}
 
                           <label className={labelClass}>
-                            Ou cole o endereço da imagem
+                            Ou cole o endereÃ§o da imagem
                             <input
                               type="url"
                               value={blocoSelecionado.image_url || ""}
@@ -796,7 +796,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
 
                       {blocoSelecionado.type === "video" && (
                         <label className={labelClass}>
-                          Link do vídeo
+                          Link do vÃ­deo
                           <input
                             type="url"
                             value={blocoSelecionado.url || ""}
@@ -928,14 +928,14 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                               className={inputClass}
                             >
                               <option value="small">Pequeno</option>
-                              <option value="medium">Médio</option>
+                              <option value="medium">MÃ©dio</option>
                               <option value="large">Grande</option>
                             </select>
                           </label>
 
                           {blocoSelecionado.type === "button" && (
                             <label className={labelClass}>
-                              Formato do botão
+                              Formato do botÃ£o
                               <select
                                 value={
                                   blocoSelecionado.button_style || "rounded"
@@ -949,7 +949,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                               >
                                 <option value="rounded">Arredondado</option>
                                 <option value="square">Quadrado</option>
-                                <option value="pill">Pílula</option>
+                                <option value="pill">PÃ­lula</option>
                               </select>
                             </label>
                           )}
@@ -999,18 +999,18 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                 <>
                   <div>
                     <p className="text-[9px] font-black uppercase tracking-[0.25em] text-purple-400">
-                      INFORMAÇÕES
+                      INFORMAÃÃES
                     </p>
                     <h2 className="mt-2 text-xl font-black">
-                      Conteúdo da página
+                      ConteÃºdo da pÃ¡gina
                     </h2>
                     <p className="mt-2 text-xs leading-5 text-white/40">
-                      Edite os elementos principais da sua página.
+                      Edite os elementos principais da sua pÃ¡gina.
                     </p>
                   </div>
 
                   <label className={labelClass}>
-                    Nome da página
+                    Nome da pÃ¡gina
                     <input
                       required
                       maxLength={100}
@@ -1021,7 +1021,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                   </label>
 
                   <label className={labelClass}>
-                    Descrição
+                    DescriÃ§Ã£o
                     <textarea
                       rows={5}
                       maxLength={2000}
@@ -1033,10 +1033,11 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
 
                   {(template === "product" || template === "services") && (
                     <label className={labelClass}>
-                      Preço ou valor
+                      PreÃ§o ou valor
                       <input
                         type="number"
-                        min="0"
+                        min={template === "product" ? 5 : 0}
+                        max={template === "product" ? 10000 : undefined}
                         step="0.01"
                         value={price}
                         onChange={(e) => setPrice(e.target.value)}
@@ -1061,7 +1062,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                       <div>
                         <p className="text-sm font-bold">Seus links principais</p>
                         <p className="mt-1 text-xs text-white/40">
-                          Gerencie os links da sua página.
+                          Gerencie os links da sua pÃ¡gina.
                         </p>
                       </div>
 
@@ -1149,10 +1150,10 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                       IDENTIDADE VISUAL
                     </p>
                     <h2 className="mt-2 text-xl font-black">
-                      Design da página
+                      Design da pÃ¡gina
                     </h2>
                     <p className="mt-2 text-xs leading-5 text-white/40">
-                      Personalize as cores e o estilo da sua página.
+                      Personalize as cores e o estilo da sua pÃ¡gina.
                     </p>
                   </div>
 
@@ -1187,7 +1188,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                   </label>
 
                   <label className={labelClass}>
-                    Formato dos botões
+                    Formato dos botÃµes
                     <select
                       value={buttonStyle}
                       onChange={(e) => setButtonStyle(e.target.value)}
@@ -1195,13 +1196,13 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                     >
                       <option value="rounded">Arredondado</option>
                       <option value="square">Quadrado</option>
-                      <option value="pill">Pílula</option>
+                      <option value="pill">PÃ­lula</option>
                     </select>
                   </label>
 
                   <div className="rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-500/10 to-transparent p-4">
                     <p className="text-sm font-bold text-purple-200">
-                      Prévia das cores
+                      PrÃ©via das cores
                     </p>
                     <div
                       className="mt-4 rounded-xl border border-white/10 p-4"
@@ -1217,7 +1218,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                           borderRadius: buttonRadius,
                         }}
                       >
-                        Exemplo de botão
+                        Exemplo de botÃ£o
                       </div>
                     </div>
                   </div>
@@ -1229,10 +1230,10 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                   type="submit"
                   className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-4 text-sm font-black shadow-[0_5px_25px_rgba(147,51,234,0.2)] transition hover:brightness-110 active:scale-[0.99]"
                 >
-                  Salvar alterações
+                  Salvar alteraÃ§Ãµes
                 </button>
                 <p className="mt-3 text-center text-[9px] text-white/30">
-                  LINKFORGE STUDIO · SALVAMENTO SEGURO
+                  LINKFORGE STUDIO Â· SALVAMENTO SEGURO
                 </p>
               </div>
             </div>
@@ -1243,7 +1244,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
-                  <p className="text-sm font-bold">Prévia ao vivo</p>
+                  <p className="text-sm font-bold">PrÃ©via ao vivo</p>
                 </div>
                 <p className="mt-1 text-[10px] text-white/35">
                   Selecione um elemento para editar.
@@ -1263,10 +1264,10 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                     }`}
                   >
                     {item === "mobile"
-                      ? "▯"
+                      ? "â¯"
                       : item === "tablet"
-                        ? "▭"
-                        : "▱"}
+                        ? "â­"
+                        : "â±"}
                     <span className="ml-1 hidden sm:inline">
                       {item === "mobile"
                         ? "Celular"
@@ -1300,7 +1301,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                     <div className="flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
                       <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
-                        Página em construção
+                        PÃ¡gina em construÃ§Ã£o
                       </span>
                     </div>
                     <span className="text-[10px] text-purple-300">
@@ -1337,7 +1338,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="text-3xl">👤</span>
+                            <span className="text-3xl">ð¤</span>
                           )}
                         </div>
                       </button>
@@ -1356,7 +1357,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                         className="mt-3 block w-full whitespace-pre-wrap text-center text-sm leading-7 text-white/60 outline-none transition hover:text-white"
                       >
                         {description ||
-                          "Clique aqui para adicionar uma descrição."}
+                          "Clique aqui para adicionar uma descriÃ§Ã£o."}
                       </button>
 
                       <div className="mt-7 space-y-3">
@@ -1402,7 +1403,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                         type="button"
                         onClick={selecionarConteudo}
                         className="block w-full break-words text-left text-3xl font-black text-white outline-none transition hover:text-purple-300 sm:text-4xl"
-                        title="Editar título"
+                        title="Editar tÃ­tulo"
                       >
                         {title}
                       </button>
@@ -1411,10 +1412,10 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                         type="button"
                         onClick={selecionarConteudo}
                         className="mt-4 block w-full whitespace-pre-wrap break-words text-left text-sm leading-7 text-white/60 outline-none transition hover:text-white"
-                        title="Editar descrição"
+                        title="Editar descriÃ§Ã£o"
                       >
                         {description ||
-                          "Clique aqui para adicionar uma descrição."}
+                          "Clique aqui para adicionar uma descriÃ§Ã£o."}
                       </button>
 
                       {formattedPrice && (
@@ -1423,7 +1424,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                           onClick={selecionarConteudo}
                           className="mt-5 block text-left text-2xl font-black outline-none transition hover:opacity-80"
                           style={{ color: primaryColor }}
-                          title="Editar preço"
+                          title="Editar preÃ§o"
                         >
                           {formattedPrice}
                         </button>
@@ -1438,7 +1439,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                           }}
                         >
                           {template === "services"
-                            ? "Solicitar orçamento"
+                            ? "Solicitar orÃ§amento"
                             : "Comprar agora"}
                         </div>
                       )}
@@ -1448,7 +1449,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                         onClick={selecionarConteudo}
                         className="mt-3 text-xs text-purple-300 underline decoration-purple-400/30 underline-offset-4"
                       >
-                        Editar conteúdo principal
+                        Editar conteÃºdo principal
                       </button>
                     </div>
                   )}
@@ -1488,7 +1489,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
             </div>
 
             <footer className="border-t border-white/10 px-5 py-4 text-center text-[9px] font-semibold tracking-[0.2em] text-white/25">
-              LINKFORGE STUDIO · VISUAL PAGE BUILDER
+              LINKFORGE STUDIO Â· VISUAL PAGE BUILDER
             </footer>
           </section>
         </div>
