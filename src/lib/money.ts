@@ -2,7 +2,11 @@
 // Regra: todo cálculo é feito em CENTAVOS (inteiros). Reais só aparecem
 // na entrada (pages.price) e na gravação em colunas numeric do banco.
 
-/** Teto de segurança por pedido: R$ 100.000,00 (ajustável). */
+/** Limites aceitos pela CashinPay para cobranças Pix. */
+export const MIN_PIX_CENTS = 500;
+export const MAX_PIX_CENTS = 1_000_000;
+
+/** Teto geral de segurança por pedido. */
 export const MAX_ORDER_CENTS = 10_000_000;
 
 export type OrderAmounts = {
