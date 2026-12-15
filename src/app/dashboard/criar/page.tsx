@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -37,30 +36,34 @@ export default async function NovaPagina({
 
   const mensagens: Record<string, string> = {
     campos: "Preencha o nome e o link de contato ou compra.",
-    link: "Informe um link vÃ¡lido comeÃ§ando com https:// ou http://.",
-    preco: "Para produtos com pagamento Pix, informe um preÃ§o entre R$ 5,00 e R$ 10.000,00.",
-    salvar: "NÃ£o foi possÃ­vel salvar a pÃ¡gina.",
+    link: "Informe um link válido começando com https:// ou http://.",
+    preco:
+      "Para produtos com pagamento Pix, informe um preço entre R$ 5,00 e R$ 10.000,00.",
+    whatsapp:
+      "Informe um WhatsApp válido com DDD para que seus compradores possam falar com você após a confirmação do pagamento.",
+    links: "Adicione pelo menos um link com título e endereço válidos.",
+    salvar: "Não foi possível salvar a página.",
     limite:
-      "VocÃª atingiu o limite de pÃ¡ginas do seu plano. Exclua uma pÃ¡gina no painel ou faÃ§a upgrade para o Pro.",
-    assinatura: "NÃ£o foi possÃ­vel verificar a sua assinatura.",
-    plano: "NÃ£o foi possÃ­vel carregar os dados do seu plano.",
-    contagem: "NÃ£o foi possÃ­vel contar as suas pÃ¡ginas.",
-    template: "Esse modelo Ã© exclusivo do plano Pro.",
+      "Você atingiu o limite de páginas do seu plano. Exclua uma página no painel ou faça upgrade para o Pro.",
+    assinatura: "Não foi possível verificar a sua assinatura.",
+    plano: "Não foi possível carregar os dados do seu plano.",
+    contagem: "Não foi possível contar as suas páginas.",
+    template: "Esse modelo é exclusivo do plano Pro.",
   };
 
   return (
     <main className="min-h-screen px-5 py-12">
       <div className="mx-auto max-w-2xl">
         <Link href="/dashboard" className="text-sm text-white/60">
-          â Voltar ao painel
+          ← Voltar ao painel
         </Link>
 
         <h1 className="mt-8 font-display text-3xl font-semibold">
-          Criar <span className="text-forge">pÃ¡gina</span>
+          Criar <span className="text-forge">página</span>
         </h1>
 
         <p className="mt-3 text-white/60">
-          Escolha um modelo e personalize sua pÃ¡gina.
+          Escolha um modelo e personalize sua página.
         </p>
 
         {erro && (
