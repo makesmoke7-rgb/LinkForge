@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { reaisToCents } from "@/lib/money";
+import { getPaymentProvider } from "@/lib/payments/cashinpay";
 
 type LinkItem = {
   title: string;
@@ -374,7 +375,8 @@ export default async function PaginaPublica({
   // CHECKOUT_ENABLED=true. Fora disso, o botão segue exatamente como antes
   // (link externo cadastrado pelo vendedor).
   const usaCheckout =
-    process.env.CHECKOUT_ENABLED === "true" &&
+    getPaymentProvider().enabled &&
+    process.env.CHECKOUT_ENABLED !== "false" &&
     template === "product" &&
     (reaisToCents(pagina.price) ?? 0) > 0;
 
