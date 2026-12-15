@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { formatBRL, reaisToCents } from "@/lib/money";
+import { formatBRL, reaisToCents, MIN_PIX_CENTS, MAX_PIX_CENTS } from "@/lib/money";
 import { getPaymentProvider } from "@/lib/payments/cashinpay";
 import { criarPedido } from "./actions";
 
@@ -18,7 +18,7 @@ const MENSAGENS_ERRO: Record<string, string> = {
   requisicao: "Não foi possível processar o envio. Recarregue a página e tente novamente.",
   indisponivel: "O pagamento ainda não está disponível para esta página.",
   produto: "Esta página não possui um produto à venda.",
-  preco: "Este produto não possui um preço válido.",
+  preco: "O preço deste produto precisa estar entre R$ 5,00 e R$ 10.000,00 para pagamento via Pix.",
   cobranca: "Não foi possível iniciar o pagamento. Tente novamente em instantes.",
   erro: "Algo deu errado. Tente novamente em instantes.",
 };
@@ -70,7 +70,7 @@ export default async function CheckoutPage({
   if (!pagina || pagina.template !== "product") notFound();
 
   const cents = reaisToCents(pagina.price);
-  if (!cents || cents <= 0) notFound();
+  if (cents === null || cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS) notFound();
 
   const background = validarCor(pagina.background_color, "#08090d");
   const accent = validarCor(pagina.primary_color, "#a78bfa");
@@ -227,6 +227,13 @@ export default async function CheckoutPage({
                     className={campo}
                   />
                 </div>
+
+                <p className="text-xs leading-5 text-white/45">
+                  Ao continuar, você declara que leu os{" "}
+                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">Termos de Uso</a>{" "}
+                  e a{" "}
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">Política de Privacidade</a>.
+                </p>
 
                 <button
                   type="submit"
