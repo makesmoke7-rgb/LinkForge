@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 import { CtaLink, Icon, Logo, type IconName } from "./ui";
 import { HeroStage, Phone, type Variant } from "./mockups";
@@ -295,30 +294,48 @@ export function FinalCta() {
 }
 
 /* ───────────── FOOTER ───────────── */
-function EmBreve({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-white/35">
-      {children} <span className="ml-1 rounded-full border border-white/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wider">em breve</span>
-    </span>
-  );
-}
-
 export function Footer() {
   return (
     <footer className="border-t border-white/[0.07] py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 md:flex-row md:items-start md:justify-between">
         <div>
           <Logo />
-          <p className="mt-3 max-w-xs text-sm text-white/50">Páginas profissionais de vendas para quem vende pelo WhatsApp.</p>
+          <p className="mt-3 max-w-xs text-sm text-white/50">
+            Páginas profissionais de vendas para quem vende pelo WhatsApp.
+          </p>
         </div>
-        <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm text-white/60">
+
+        <nav
+          aria-label="Rodapé"
+          className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm text-white/60"
+        >
           {NAV.map((l) => (
-            <a key={l.href} href={l.href} className="transition hover:text-white">{l.label}</a>
+            <a
+              key={l.href}
+              href={l.href}
+              className="transition hover:text-white"
+            >
+              {l.label}
+            </a>
           ))}
-          <EmBreve>Termos de uso</EmBreve>
-          <EmBreve>Política de privacidade</EmBreve>
+
+          <a href="/termos" className="transition hover:text-white">
+            Termos de Uso
+          </a>
+
+          <a href="/privacidade" className="transition hover:text-white">
+            Política de Privacidade
+          </a>
+
+          <a
+            href="mailto:linkforger01@gmail.com"
+            className="transition hover:text-white"
+          >
+            Suporte e contato
+          </a>
         </nav>
       </div>
+
       <p className="mx-auto mt-10 max-w-6xl px-5 text-xs text-white/40">
         © {new Date().getFullYear()} LINKFORGE. Todos os direitos reservados.
       </p>
