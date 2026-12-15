@@ -20,11 +20,7 @@ export async function solicitarSaque(formData: FormData) {
   const pix = String(formData.get("pix_key") || "").trim();
   const whatsapp = String(formData.get("whatsapp") || "").trim();
 
-  const valorNormalizado = valorTexto
-    .replace(/\./g, "")
-    .replace(",", ".");
-
-  const valorEmReais = Number(valorNormalizado);
+  const valorEmReais = Number(valorTexto.replace(",", "."));
 
   if (
     !Number.isFinite(valorEmReais) ||
@@ -34,11 +30,8 @@ export async function solicitarSaque(formData: FormData) {
     return { success: false, message: "Informe um valor válido." };
   }
 
-  // A carteira trabalha com centavos inteiros.
-  const valorEmCentavos = Math.round(valorEmReais * 100);
-
   const { error } = await supabase.rpc("request_withdrawal", {
-    p_amount: valorEmCentavos,
+    p_amount: valorEmReais,
     p_full_name: nome,
     p_cpf: cpf,
     p_pix_key: pix,
