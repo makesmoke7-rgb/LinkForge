@@ -17,6 +17,26 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 const SLUG_RE = /^[a-z0-9-]{1,80}$/;
 
+// Confere os dígitos verificadores do CPF (11 dígitos, não todos iguais).
+function cpfValido(cpf: string): boolean {
+  if (!/^\d{11}$/.test(cpf)) return false;
+  if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+  const digito = (base: string, pesoInicial: number) => {
+    let soma = 0;
+    for (let i = 0; i < base.length; i++) {
+      soma += Number(base[i]) * (pesoInicial - i);
+    }
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+
+  return (
+    digito(cpf.slice(0, 9), 10) === Number(cpf[9]) &&
+    digito(cpf.slice(0, 10), 11) === Number(cpf[10])
+  );
+}
+
 // DIAGNÓSTICO TEMPORÁRIO: o motivo vai no endereço (&d=...). Remover depois dos testes.
 function voltar(slug: string, erro: string, detalhe?: string): never {
   const extra = detalhe
@@ -68,11 +88,13 @@ export async function criarPedido(formData: FormData) {
   const name = String(formData.get("buyer_name") || "").trim().slice(0, 120);
   const email = String(formData.get("buyer_email") || "").trim().toLowerCase();
   const phone = String(formData.get("buyer_phone") || "").replace(/\D/g, "");
+  const document = String(formData.get("buyer_document") || "").replace(/\D/g, "");
   const key = String(formData.get("idempotency_key") || "").trim();
 
   if (name.length < 2) voltar(slug, "nome");
   if (email.length > 254 || !EMAIL_RE.test(email)) voltar(slug, "email");
   if (phone.length < 10 || phone.length > 13) voltar(slug, "telefone");
+  if (!cpfValido(document)) voltar(slug, "cpf");
   if (!KEY_RE.test(key)) voltar(slug, "requisicao");
 
   const provider = getPaymentProvider();
@@ -181,7 +203,7 @@ export async function criarPedido(formData: FormData) {
       amountCents: amounts.grossCents,
       currency: "BRL",
       description: String(pagina.title).slice(0, 120),
-      buyer: { name, email, phone: phone || undefined },
+      buyer: { name, email, phone: phone || undefined, document },
       idempotencyKey: key,
     });
   } catch (e) {
