@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui";
@@ -11,25 +12,51 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ modo?: string; erro?: string }>;
+  searchParams: Promise<{
+    modo?: string;
+    erro?: string;
+    redirect?: string;
+  }>;
 }) {
-  const { modo, erro } = await searchParams;
+  const { modo, erro, redirect: destino } = await searchParams;
+
+  const destinoSeguro =
+    destino &&
+    destino.startsWith("/") &&
+    !destino.startsWith("//") &&
+    !destino.includes("\\")
+      ? destino
+      : "/dashboard";
 
   return (
     <main className="relative isolate flex min-h-screen flex-col items-center justify-center px-5 py-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[420px] w-[620px] -translate-x-1/2 rounded-full"
-        style={{ background: "radial-gradient(closest-side, rgb(255 122 89 / .22), transparent)" }}
+        style={{
+          background:
+            "radial-gradient(closest-side, rgb(255 122 89 / .22), transparent)",
+        }}
       />
+
       <Link href="/" aria-label="LINKFORGE, página inicial" className="mb-8">
         <Logo />
       </Link>
+
       <AuthForm
         modoInicial={modo === "cadastro" ? "cadastro" : "entrar"}
-        erroInicial={erro === "confirmacao" ? "Não foi possível confirmar seu e-mail. Tente entrar ou criar a conta novamente." : ""}
+        erroInicial={
+          erro === "confirmacao"
+            ? "Não foi possível confirmar seu e-mail. Tente entrar ou criar a conta novamente."
+            : ""
+        }
+        destino={destinoSeguro}
       />
-      <Link href="/" className="mt-8 text-sm text-white/50 transition hover:text-white">
+
+      <Link
+        href="/"
+        className="mt-8 text-sm text-white/50 transition hover:text-white"
+      >
         ← Voltar ao início
       </Link>
     </main>
