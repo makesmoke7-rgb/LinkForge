@@ -1,4 +1,3 @@
-
 "use server";
 
 import { redirect } from "next/navigation";
@@ -286,18 +285,32 @@ export async function criarPagina(formData: FormData) {
     ? templateValue
     : "product";
 
-  if (!title || !buttonUrl) redirect("/dashboard/criar?erro=campos");
+  // Produto com preço usa o checkout Pix próprio (quando ligado): link externo opcional.
+  const usaCheckoutProprio =
+    template === "product" &&
+    process.env.CHECKOUT_ENABLED === "true" &&
+    Number(priceValue) > 0;
 
-  let url: URL;
-
-  try {
-    url = new URL(buttonUrl);
-  } catch {
-    redirect("/dashboard/criar?erro=link");
+  if (!title || (!buttonUrl && !usaCheckoutProprio)) {
+    redirect("/dashboard/criar?erro=campos");
   }
 
-  if (!["http:", "https:"].includes(url.protocol)) {
-    redirect("/dashboard/criar?erro=link");
+  let url: URL | null = null;
+
+  if (buttonUrl) {
+    let parsed: URL;
+
+    try {
+      parsed = new URL(buttonUrl);
+    } catch {
+      redirect("/dashboard/criar?erro=link");
+    }
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      redirect("/dashboard/criar?erro=link");
+    }
+
+    url = parsed;
   }
 
   const slugBase = title
@@ -325,7 +338,7 @@ export async function criarPagina(formData: FormData) {
       {
         id: randomUUID(),
         title: "Meu link",
-        url: url.toString(),
+        url: url ? url.toString() : buttonUrl,
       },
     ];
   }
@@ -459,7 +472,10 @@ export async function atualizarPagina(formData: FormData) {
   const primaryColor = String(formData.get("primary_color") || "");
   const buttonStyle = String(formData.get("button_style") || "");
 
-  if (!id || !title || !buttonUrl) {
+  const usaCheckoutProprio =
+    process.env.CHECKOUT_ENABLED === "true" && Number(priceValue) > 0;
+
+  if (!id || !title || (!buttonUrl && !usaCheckoutProprio)) {
     throw new Error("Preencha o nome e o link.");
   }
 
@@ -474,16 +490,18 @@ export async function atualizarPagina(formData: FormData) {
     throw new Error("Formato de botão inválido.");
   }
 
-  let url: URL;
+  if (buttonUrl) {
+    let url: URL;
 
-  try {
-    url = new URL(buttonUrl);
-  } catch {
-    throw new Error("Informe um link válido.");
-  }
+    try {
+      url = new URL(buttonUrl);
+    } catch {
+      throw new Error("Informe um link válido.");
+    }
 
-  if (!["http:", "https:"].includes(url.protocol)) {
-    throw new Error("Informe um link válido.");
+    if (!["http:", "https:"].includes(url.protocol)) {
+      throw new Error("Informe um link válido.");
+    }
   }
 
   const dados: Record<string, unknown> = {
