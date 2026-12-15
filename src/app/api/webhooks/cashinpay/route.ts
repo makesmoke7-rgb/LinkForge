@@ -49,22 +49,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
-  if (
-    !UUID_RE.test(event.providerPaymentId) ||
-    !isOrderStatus(event.status) ||
-    !["paid", "cancelled"].includes(event.status)
-  ) {
-    return NextResponse.json({ received: true });
+  if (!["paid", "cancelled"].includes(event.status)) {
+    return NextResponse.json({
+      received: true,
+      result: "event_ignored",
+    });
   }
 
   const admin = createAdminClient();
 
-  // Primeiro verifica se o pagamento pertence a uma assinatura Pro.
-  const { data: assinaturaPagamento, error: consultaError } = await admin
-    .from("subscription_payments")
-    .select("id, amount_cents, status")
-    .eq("provider_payment_id", event.providerPaymentId)
-    .maybeSingle();
+  // 1. Primeiro verifica se o pagamento é de uma assinatura Pro.
+  const { data: assinaturaPagamento, error: consultaError } =
+    await admin
+      .from("subscription_payments")
+      .select("id, amount_cents, status")
+      .eq("provider_payment_id", event.providerPaymentId)
+      .maybeSingle();
 
   if (consultaError) {
     console.error(
@@ -79,15 +79,15 @@ export async function POST(request: Request) {
   }
 
   if (assinaturaPagamento) {
-    // Pagamento de assinatura: nunca encaminhar para a carteira de pedidos.
-    if (assinaturaPagamento.status === "paid") {
-      return NextResponse.json({
-        received: true,
-        result: "subscription_already_paid",
-      });
-    }
-
+    // Evento de cancelamento: não ativa o plano.
     if (event.status === "cancelled") {
+      if (assinaturaPagamento.status === "paid") {
+        return NextResponse.json({
+          received: true,
+          result: "subscription_already_paid",
+        });
+      }
+
       const { error } = await admin
         .from("subscription_payments")
         .update({
@@ -98,7 +98,11 @@ export async function POST(request: Request) {
         .eq("status", "pending");
 
       if (error) {
-        console.error("Erro ao cancelar pagamento Pro:", error.message);
+        console.error(
+          "Erro ao cancelar pagamento Pro:",
+          error.message,
+        );
+
         return NextResponse.json(
           { error: "Subscription cancellation failed" },
           { status: 500 },
@@ -111,7 +115,7 @@ export async function POST(request: Request) {
       });
     }
 
-    // Confere o valor informado no evento e o valor salvo no banco.
+    // Evento pago: exige exatamente R$ 29,99.
     if (
       assinaturaPagamento.amount_cents !== 2999 ||
       event.amountCents !== 2999
@@ -125,6 +129,20 @@ export async function POST(request: Request) {
         { error: "Subscription amount mismatch" },
         { status: 400 },
       );
+    }
+
+    if (assinaturaPagamento.status === "paid") {
+      return NextResponse.json({
+        received: true,
+        result: "subscription_already_paid",
+      });
+    }
+
+    if (assinaturaPagamento.status !== "pending") {
+      return NextResponse.json({
+        received: true,
+        result: "subscription_not_pending",
+      });
     }
 
     const { data, error } = await admin.rpc(
@@ -153,7 +171,17 @@ export async function POST(request: Request) {
     });
   }
 
-  // Se não for assinatura, mantém o processamento normal dos pedidos.
+  // 2. Não é assinatura: valida e processa como pedido normal.
+  if (
+    !UUID_RE.test(event.providerPaymentId) ||
+    !isOrderStatus(event.status)
+  ) {
+    return NextResponse.json({
+      received: true,
+      result: "invalid_order_event",
+    });
+  }
+
   const { data, error } = await admin.rpc(
     "process_cashinpay_webhook",
     {
