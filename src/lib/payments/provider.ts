@@ -1,8 +1,5 @@
 // Contrato dos provedores de pagamento do LinkForge.
 // Este arquivo só descreve tipos. Não faz chamadas de rede nem lê segredos.
-// A implementação real de cada provedor fica em arquivo próprio
-// (ex.: src/lib/payments/cashinpay.ts) e só será ativada após validação
-// do responsável adulto com o provedor.
 
 import type { OrderStatus } from "@/lib/orders/status";
 
@@ -39,21 +36,31 @@ export type ProviderWebhookEvent = {
   occurredAt?: string;
   /** Tarifa cobrada pelo provedor, em centavos, quando informada. */
   providerFeeCents?: number;
+  /** Valor pago segundo o provedor, em centavos. Conferir com o pedido. */
+  amountCents?: number;
 };
+
+/** Assinatura do webhook ausente ou inválida. */
+export class InvalidWebhookSignatureError extends Error {
+  constructor() {
+    super("Assinatura do webhook inválida.");
+    this.name = "InvalidWebhookSignatureError";
+  }
+}
 
 export interface PaymentProvider {
   readonly name: string;
-  /** false enquanto a integração real não estiver autorizada e configurada. */
+  /** false enquanto a integração real não estiver configurada. */
   readonly enabled: boolean;
 
   createCharge(input: CreateChargeInput): Promise<CreateChargeResult>;
 
   /**
    * Valida a assinatura do webhook e devolve o evento.
-   * DEVE lançar erro se a assinatura for inválida. Nunca confirmar
-   * pagamento sem verificar a origem da requisição.
+   * DEVE lançar InvalidWebhookSignatureError se a assinatura for inválida.
+   * Devolve null para eventos que não mudam o pedido.
    */
-  parseWebhook(rawBody: string, headers: Headers): Promise<ProviderWebhookEvent>;
+  parseWebhook(rawBody: string, headers: Headers): Promise<ProviderWebhookEvent | null>;
 
   refund(providerPaymentId: string, amountCents: number): Promise<void>;
 }
