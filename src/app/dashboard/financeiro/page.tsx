@@ -13,6 +13,28 @@ export const metadata: Metadata = {
 const LIMITE_CONSULTA = 1000;
 const LINHAS_HISTORICO = 50;
 
+type SaldoCarteira = {
+  total_received: number | string;
+  available_balance: number | string;
+  reserved_balance: number | string;
+  total_withdrawn: number | string;
+};
+
+type Movimentacao = {
+  id: string;
+  type: string;
+  amount: number | string;
+  description: string | null;
+  created_at: string;
+};
+
+const TIPO_MOVIMENTACAO: Record<string, string> = {
+  sale_credit: "Venda recebida",
+  withdrawal_debit: "Saque",
+  withdrawal_reversal: "Estorno de saque",
+  adjustment: "Ajuste",
+};
+
 type Pedido = {
   id: string;
   amount: number | string | null;
@@ -52,7 +74,31 @@ export default async function FinanceiroPage() {
 
   if (!user) redirect("/login");
 
-  // A regra de segurança do banco já limita a leitura aos pedidos do próprio vendedor.
+  const [
+    { data: saldoData, error: saldoError },
+    { data: movimentacoesData, error: movimentacoesError },
+  ] = await Promise.all([
+    supabase.rpc("get_wallet_balance"),
+    supabase
+      .from("wallet_transactions")
+      .select("id, type, amount, description, created_at")
+      .eq("seller_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
+
+  if (saldoError) console.error("Erro ao carregar saldo:", saldoError.message);
+  if (movimentacoesError) {
+    console.error("Erro ao carregar movimentaÃ§Ãµes:", movimentacoesError.message);
+  }
+
+  const saldo: SaldoCarteira | null = Array.isArray(saldoData)
+    ? (saldoData[0] as SaldoCarteira | undefined) ?? null
+    : null;
+
+  const movimentacoes: Movimentacao[] = movimentacoesData ?? [];
+
+  // A regra de seguranÃ§a do banco jÃ¡ limita a leitura aos pedidos do prÃ³prio vendedor.
   const { data, error } = await supabase
     .from("orders")
     .select(
@@ -95,7 +141,7 @@ export default async function FinanceiroPage() {
     { rotulo: "Valor bruto", valor: formatBRL(bruto) },
     { rotulo: "Taxas do LinkForge", valor: formatBRL(taxas) },
     { rotulo: "Tarifas do provedor", valor: formatBRL(tarifas) },
-    { rotulo: "Líquido do vendedor", valor: formatBRL(liquido), destaque: true },
+    { rotulo: "LÃ­quido do vendedor", valor: formatBRL(liquido), destaque: true },
     { rotulo: "Pedidos pendentes", valor: String(pendentes) },
   ];
 
@@ -110,21 +156,102 @@ export default async function FinanceiroPage() {
           href="/dashboard"
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-white/60 transition hover:text-white"
         >
-          <span aria-hidden>←</span> Voltar ao dashboard
+          <span aria-hidden>â</span> Voltar ao dashboard
         </Link>
 
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Financeiro</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
-          Resumo das vendas reais feitas pelas suas páginas. Só pedidos pagos entram
+          Resumo das vendas reais feitas pelas suas pÃ¡ginas. SÃ³ pedidos pagos entram
           nos totais.
         </p>
+
+        <section className="mt-8">
+          <div className="mb-4">
+            <h2 className="text-lg font-semibold">Sua carteira</h2>
+            <p className="mt-1 text-sm text-white/45">
+              Valores calculados a partir das movimentaÃ§Ãµes registradas apÃ³s a confirmaÃ§Ã£o dos pagamentos.
+            </p>
+          </div>
+
+          {saldoError || !saldo ? (
+            <div className="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-200">
+              NÃ£o foi possÃ­vel carregar o saldo da carteira agora.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[
+                { label: "Saldo disponÃ­vel", value: saldo.available_balance, highlight: true },
+                { label: "Total recebido", value: saldo.total_received },
+                { label: "Valor reservado", value: saldo.reserved_balance },
+                { label: "Total sacado", value: saldo.total_withdrawn },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className={`rounded-2xl border p-4 ${
+                    item.highlight
+                      ? "border-emerald-400/25 bg-emerald-400/[0.07]"
+                      : "border-white/10 bg-white/[0.03]"
+                  }`}
+                >
+                  <p className="text-xs text-white/50">{item.label}</p>
+                  <p className="mt-2 text-xl font-bold tracking-tight">
+                    {formatBRL(cents(item.value))}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold">MovimentaÃ§Ãµes da carteira</h2>
+          {movimentacoesError ? (
+            <p className="mt-3 text-sm text-amber-200">
+              NÃ£o foi possÃ­vel carregar o histÃ³rico da carteira.
+            </p>
+          ) : movimentacoes.length === 0 ? (
+            <div className="mt-3 rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/45">
+              Nenhuma movimentaÃ§Ã£o registrada ainda.
+            </div>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {movimentacoes.map((item) => {
+                const entrada =
+                  item.type === "sale_credit" || item.type === "withdrawal_reversal";
+
+                return (
+                  <article
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium">
+                        {TIPO_MOVIMENTACAO[item.type] || "MovimentaÃ§Ã£o"}
+                      </p>
+                      <p className="mt-1 truncate text-xs text-white/40">
+                        {item.description || formatarData(item.created_at)}
+                      </p>
+                    </div>
+                    <p
+                      className={`shrink-0 text-sm font-semibold tabular-nums ${
+                        entrada ? "text-emerald-300" : "text-white/75"
+                      }`}
+                    >
+                      {entrada ? "+" : "â"}{formatBRL(cents(item.amount))}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         {error && (
           <div
             role="alert"
             className="mt-6 rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"
           >
-            Não foi possível carregar seus pedidos agora. Tente novamente em instantes.
+            NÃ£o foi possÃ­vel carregar seus pedidos agora. Tente novamente em instantes.
           </div>
         )}
 
@@ -146,24 +273,24 @@ export default async function FinanceiroPage() {
 
         {reembolsados > 0 && (
           <p className="mt-4 text-sm text-white/50">
-            {reembolsados} pedido(s) reembolsado(s), somando {formatBRL(reembolsadoBruto)}, não
+            {reembolsados} pedido(s) reembolsado(s), somando {formatBRL(reembolsadoBruto)}, nÃ£o
             entram nos totais acima.
           </p>
         )}
 
         <p className="mt-4 text-xs leading-5 text-white/35">
-          A tarifa do provedor só aparece quando informada por ele. O líquido é o valor bruto
+          A tarifa do provedor sÃ³ aparece quando informada por ele. O lÃ­quido Ã© o valor bruto
           menos a taxa do LinkForge e a tarifa do provedor.
         </p>
 
         <section className="mt-10">
-          <h2 className="text-lg font-semibold">Histórico de pedidos</h2>
+          <h2 className="text-lg font-semibold">HistÃ³rico de pedidos</h2>
 
           {pedidos.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
               <p className="font-semibold">Nenhum pedido ainda</p>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-white/55">
-                As vendas feitas pelas suas páginas de produto vão aparecer aqui assim que o
+                As vendas feitas pelas suas pÃ¡ginas de produto vÃ£o aparecer aqui assim que o
                 pagamento estiver liberado na plataforma.
               </p>
             </div>
@@ -180,7 +307,7 @@ export default async function FinanceiroPage() {
                     <div className="min-w-0">
                       <p className="truncate font-medium">{p.product_title || "Produto"}</p>
                       <p className="mt-0.5 truncate text-xs text-white/45">
-                        {p.buyer_name || "Comprador"} · {formatarData(p.paid_at ?? p.created_at)}
+                        {p.buyer_name || "Comprador"} Â· {formatarData(p.paid_at ?? p.created_at)}
                       </p>
                     </div>
 
@@ -205,7 +332,7 @@ export default async function FinanceiroPage() {
                     </div>
 
                     <div className="flex justify-between text-sm font-semibold md:block">
-                      <span className="font-normal text-white/40 md:hidden">Líquido</span>
+                      <span className="font-normal text-white/40 md:hidden">LÃ­quido</span>
                       <span>{formatBRL(cents(p.seller_amount))}</span>
                     </div>
                   </article>
