@@ -53,6 +53,13 @@ async function api(
   return { status: res.status, raw, json };
 }
 
+// Alguns provedores validam o CPF no formato 000.000.000-00.
+function formatarCpf(cpf: string): string {
+  const d = cpf.replace(/\D/g, "");
+  if (d.length !== 11) return cpf;
+  return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+}
+
 function toResult(data: PixData | undefined, fallbackId: string): CreateChargeResult {
   const copy = data?.pix?.copy_paste || data?.pix?.qrcode;
   if (!copy) throw new Error("CashinPay não devolveu o código PIX.");
@@ -73,6 +80,7 @@ class CashinPayProvider implements PaymentProvider {
       throw new Error("Valor fora dos limites da CashinPay (R$ 5,00 a R$ 10.000,00).");
     }
     if (!input.buyer.phone) throw new Error("Telefone do comprador é obrigatório na CashinPay.");
+    if (!input.buyer.document) throw new Error("CPF do comprador é obrigatório na CashinPay.");
 
     const { status, json, raw } = await api("/transactions", {
       method: "POST",
@@ -84,6 +92,7 @@ class CashinPayProvider implements PaymentProvider {
           name: input.buyer.name,
           email: input.buyer.email,
           phone: input.buyer.phone,
+          document: formatarCpf(input.buyer.document),
         },
       },
     });
