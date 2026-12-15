@@ -14,6 +14,8 @@ export type CreateChargeInput = {
     name: string;
     email: string;
     phone?: string;
+    /** CPF do comprador, só dígitos. Enviado ao provedor; não é gravado no banco. */
+    document?: string;
   };
   /** Garante que repetir a chamada não gere duas cobranças. */
   idempotencyKey: string;
