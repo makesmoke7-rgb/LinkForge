@@ -28,7 +28,7 @@ function baseUrl(): string {
 async function api(
   path: string,
   init: { method: "GET" | "POST"; body?: unknown },
-): Promise<{ status: number; json: { success?: boolean; data?: PixData; error?: { code?: string } } }> {
+): Promise<{ status: number; raw: string; json: { success?: boolean; data?: PixData; error?: { code?: string; message?: string } } }> {
   const apiKey = process.env.CASHINPAY_API_KEY;
   if (!apiKey) throw new ProviderDisabledError("cashinpay");
 
@@ -43,8 +43,14 @@ async function api(
     cache: "no-store",
   });
 
-  const json = await res.json().catch(() => ({}));
-  return { status: res.status, json };
+  const raw = await res.text().catch(() => "");
+  let json: { success?: boolean; data?: PixData; error?: { code?: string; message?: string } } = {};
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    json = {};
+  }
+  return { status: res.status, raw, json };
 }
 
 function toResult(data: PixData | undefined, fallbackId: string): CreateChargeResult {
@@ -67,9 +73,8 @@ class CashinPayProvider implements PaymentProvider {
       throw new Error("Valor fora dos limites da CashinPay (R$ 5,00 a R$ 10.000,00).");
     }
     if (!input.buyer.phone) throw new Error("Telefone do comprador é obrigatório na CashinPay.");
-    if (!input.buyer.document) throw new Error("CPF do comprador é obrigatório na CashinPay.");
 
-    const { status, json } = await api("/transactions", {
+    const { status, json, raw } = await api("/transactions", {
       method: "POST",
       body: {
         amount: input.amountCents / 100,
@@ -79,7 +84,6 @@ class CashinPayProvider implements PaymentProvider {
           name: input.buyer.name,
           email: input.buyer.email,
           phone: input.buyer.phone,
-          document: input.buyer.document,
         },
       },
     });
@@ -96,7 +100,11 @@ class CashinPayProvider implements PaymentProvider {
       throw new Error("Cobrança já existente e não está mais pendente.");
     }
 
-    throw new Error(`CashinPay recusou a cobrança (HTTP ${status}, ${json.error?.code ?? "sem_codigo"}).`);
+    // Diagnóstico temporário: inclui um trecho da resposta (sem dados do comprador).
+    const trecho = (json.error?.message || raw || "").replace(/\s+/g, " ").slice(0, 100);
+    throw new Error(
+      `CashinPay recusou a cobrança (HTTP ${status}, ${json.error?.code ?? "sem_codigo"}) ${trecho}`,
+    );
   }
 
   async parseWebhook(rawBody: string, headers: Headers): Promise<ProviderWebhookEvent | null> {
