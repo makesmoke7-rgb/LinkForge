@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { MIN_PIX_CENTS, MAX_PIX_CENTS, reaisToCents } from "@/lib/money";
 
 type LinkItem = {
   id: string;
@@ -379,7 +380,8 @@ export async function criarPagina(formData: FormData) {
   if (priceValue) {
     const price = Number(priceValue);
 
-    if (!Number.isFinite(price) || price < 0) {
+    const cents = reaisToCents(price);
+    if (cents === null || price < 0 || (template === "product" && price > 0 && (cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS))) {
       redirect("/dashboard/criar?erro=preco");
     }
 
@@ -529,6 +531,17 @@ export async function atualizarPagina(formData: FormData) {
   const primaryColor = String(formData.get("primary_color") || "");
   const buttonStyle = String(formData.get("button_style") || "");
 
+  if (!id) throw new Error("Página inválida.");
+  const { data: paginaAtual, error: paginaAtualError } = await supabase
+    .from("pages")
+    .select("template")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (paginaAtualError || !paginaAtual) {
+    throw new Error("Não foi possível localizar esta página.");
+  }
+
   const usaCheckoutProprio = Number(priceValue) > 0;
 
   if (!id || !title || (!buttonUrl && !usaCheckoutProprio)) {
@@ -607,8 +620,9 @@ export async function atualizarPagina(formData: FormData) {
   if (priceValue) {
     const price = Number(priceValue);
 
-    if (!Number.isFinite(price) || price < 0) {
-      throw new Error("Informe um preço válido.");
+    const cents = reaisToCents(price);
+    if (cents === null || price < 0 || (paginaAtual.template === "product" && price > 0 && (cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS))) {
+      throw new Error("Para produtos com pagamento Pix, o preço deve ser zero ou estar entre R$ 5,00 e R$ 10.000,00.");
     }
 
     dados.price = price;
