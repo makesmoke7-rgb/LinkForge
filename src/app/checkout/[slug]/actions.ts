@@ -68,7 +68,7 @@ export async function criarPedido(formData: FormData) {
 
   if (name.length < 2) voltar(slug, "nome");
   if (email.length > 254 || !EMAIL_RE.test(email)) voltar(slug, "email");
-  if (phone && (phone.length < 10 || phone.length > 13)) voltar(slug, "telefone");
+  if (phone.length < 10 || phone.length > 13) voltar(slug, "telefone");
   if (!KEY_RE.test(key)) voltar(slug, "requisicao");
 
   const provider = getPaymentProvider();
