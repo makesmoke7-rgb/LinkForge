@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -347,6 +346,13 @@ export default async function DashboardPage() {
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3.5 text-sm font-medium text-white/70 transition hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
               >
                 Conhecer a plataforma
+              </Link>
+
+              <Link
+                href="/dashboard/financeiro"
+                className="inline-flex items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-400/[0.06] px-5 py-3.5 text-sm font-medium text-violet-200 transition hover:border-violet-400/40 hover:bg-violet-400/[0.12] hover:text-white"
+              >
+                Financeiro
               </Link>
             </div>
           </div>
