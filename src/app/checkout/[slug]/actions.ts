@@ -8,6 +8,8 @@ import {
   centsToReais,
   reaisToCents,
   type OrderAmounts,
+  MIN_PIX_CENTS,
+  MAX_PIX_CENTS,
 } from "@/lib/money";
 import { getSellerFee, type SellerFee } from "@/lib/fees";
 import { getPaymentProvider } from "@/lib/payments/cashinpay";
@@ -37,12 +39,8 @@ function cpfValido(cpf: string): boolean {
   );
 }
 
-// DIAGNÓSTICO TEMPORÁRIO: o motivo vai no endereço (&d=...). Remover depois dos testes.
-function voltar(slug: string, erro: string, detalhe?: string): never {
-  const extra = detalhe
-    ? `&d=${encodeURIComponent(detalhe.slice(0, 160))}`
-    : "";
-  redirect(`/checkout/${slug}?erro=${erro}${extra}`);
+function voltar(slug: string, erro: string): never {
+  redirect(`/checkout/${slug}?erro=${erro}`);
 }
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -112,7 +110,9 @@ export async function criarPedido(formData: FormData) {
   if (pagina.template !== "product") voltar(slug, "produto");
 
   const grossCents = reaisToCents(pagina.price);
-  if (!grossCents || grossCents <= 0) voltar(slug, "preco");
+  if (grossCents === null || grossCents < MIN_PIX_CENTS || grossCents > MAX_PIX_CENTS) {
+    voltar(slug, "preco");
+  }
 
   let fee: SellerFee;
   let amounts: OrderAmounts;
@@ -121,9 +121,8 @@ export async function criarPedido(formData: FormData) {
     fee = await getSellerFee(pagina.user_id);
     amounts = calculateOrderAmounts({ grossCents, feePercentage: fee.feePercentage });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "desconhecido";
-    console.error("Erro ao calcular pedido:", msg);
-    voltar(slug, "erro", `calculo: ${msg}`);
+    console.error("Erro ao calcular pedido:", e instanceof Error ? e.message : "desconhecido");
+    voltar(slug, "erro");
   }
 
   const admin = createAdminClient();
@@ -180,9 +179,8 @@ export async function criarPedido(formData: FormData) {
         }
       }
       if (!orderId) {
-        const msg = error?.message ?? "sem retorno";
-        console.error("Erro ao criar pedido:", msg);
-        voltar(slug, "erro", `pedido: ${msg}`);
+        console.error("Erro ao criar pedido:", error?.message ?? "sem retorno");
+        voltar(slug, "erro");
       }
     } else {
       orderId = novo.id;
@@ -207,10 +205,9 @@ export async function criarPedido(formData: FormData) {
       idempotencyKey: key,
     });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "desconhecido";
-    console.error("Falha ao criar cobrança:", msg);
+    console.error("Falha ao criar cobrança:", e instanceof Error ? e.message : "desconhecido");
     await cancelarPedido(admin, orderId, "falha_ao_criar_cobranca");
-    voltar(slug, "cobranca", msg);
+    voltar(slug, "cobranca");
   }
 
   const { error: vinculoError } = await admin
@@ -221,7 +218,7 @@ export async function criarPedido(formData: FormData) {
 
   if (vinculoError) {
     console.error("Erro ao vincular pagamento ao pedido:", vinculoError.message);
-    voltar(slug, "erro", `vinculo: ${vinculoError.message}`);
+    voltar(slug, "erro");
   }
 
   await registrarEvento(admin, orderId, "charge_created", "pending", {
