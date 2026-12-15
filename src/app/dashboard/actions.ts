@@ -1,3 +1,4 @@
+
 "use server";
 
 import { redirect } from "next/navigation";
@@ -231,23 +232,37 @@ export async function sair() {
 
 export async function criarPagina(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
 
   const { data: assinatura, error: assinaturaError } = await supabase
     .from("user_subscriptions")
-    .select("plan_id, status")
+    .select("plan_id, status, expires_at")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (assinaturaError) {
-    redirect(`/dashboard/criar?erro=assinatura&detalhe=${encodeURIComponent(assinaturaError.message)}`);
+    redirect(
+      `/dashboard/criar?erro=assinatura&detalhe=${encodeURIComponent(
+        assinaturaError.message
+      )}`
+    );
   }
 
-  const planoId = assinatura?.status === "active"
+  const assinaturaValida =
+    assinatura?.status === "active" &&
+    (!assinatura.expires_at ||
+      new Date(assinatura.expires_at).getTime() > Date.now());
+
+  const planoId = assinaturaValida
     ? assinatura.plan_id
     : "free";
+
+  const planoPro = planoId === "pro";
 
   const { data: plano, error: planoError } = await supabase
     .from("plans")
@@ -256,7 +271,11 @@ export async function criarPagina(formData: FormData) {
     .maybeSingle();
 
   if (planoError || !plano) {
-    redirect(`/dashboard/criar?erro=plano&detalhe=${encodeURIComponent(planoError?.message || "Plano não encontrado")}`);
+    redirect(
+      `/dashboard/criar?erro=plano&detalhe=${encodeURIComponent(
+        planoError?.message || "Plano não encontrado"
+      )}`
+    );
   }
 
   const { count, error: contagemError } = await supabase
@@ -265,7 +284,11 @@ export async function criarPagina(formData: FormData) {
     .eq("user_id", user.id);
 
   if (contagemError || count === null) {
-    redirect(`/dashboard/criar?erro=contagem&detalhe=${encodeURIComponent(contagemError?.message || "Contagem nula")}`);
+    redirect(
+      `/dashboard/criar?erro=contagem&detalhe=${encodeURIComponent(
+        contagemError?.message || "Contagem nula"
+      )}`
+    );
   }
 
   if (count >= plano.page_limit) {
@@ -279,13 +302,22 @@ export async function criarPagina(formData: FormData) {
   const priceValue = String(formData.get("price") || "").trim();
 
   const templateValue = String(formData.get("template") || "product");
-  const templatesPermitidos = ["product", "services", "portfolio", "links"];
+
+  const templatesPermitidos = [
+    "product",
+    "services",
+    "portfolio",
+    "links",
+  ];
 
   const template = templatesPermitidos.includes(templateValue)
     ? templateValue
     : "product";
 
-  // Produto com preço pode usar o checkout Pix próprio: link externo opcional.
+  if (!planoPro && ["services", "links"].includes(template)) {
+    redirect("/dashboard/criar?erro=template");
+  }
+
   const usaCheckoutProprio =
     template === "product" && Number(priceValue) > 0;
 
@@ -361,10 +393,20 @@ export async function criarPagina(formData: FormData) {
     .single();
 
   if (error || !novaPagina) {
-    redirect(`/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(error?.message || "Erro ao criar página")}`);
+    redirect(
+      `/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(
+        error?.message || "Erro ao criar página"
+      )}`
+    );
   }
 
-  await registrarAtividade(supabase, user.id, novaPagina.id, title, "created");
+  await registrarAtividade(
+    supabase,
+    user.id,
+    novaPagina.id,
+    title,
+    "created"
+  );
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
@@ -372,7 +414,10 @@ export async function criarPagina(formData: FormData) {
 
 export async function excluirPagina(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
 
@@ -406,7 +451,13 @@ export async function excluirPagina(formData: FormData) {
     throw new Error("A página não foi excluída do banco de dados.");
   }
 
-  await registrarAtividade(supabase, user.id, null, pagina.title, "deleted");
+  await registrarAtividade(
+    supabase,
+    user.id,
+    null,
+    pagina.title,
+    "deleted"
+  );
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
@@ -414,7 +465,10 @@ export async function excluirPagina(formData: FormData) {
 
 export async function alternarPublicacao(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
 
@@ -440,7 +494,9 @@ export async function alternarPublicacao(formData: FormData) {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) throw new Error("Não foi possível atualizar a publicação.");
+  if (error) {
+    throw new Error("Não foi possível atualizar a publicação.");
+  }
 
   await registrarAtividade(
     supabase,
@@ -455,7 +511,10 @@ export async function alternarPublicacao(formData: FormData) {
 
 export async function atualizarPagina(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
 
@@ -563,10 +622,21 @@ export async function atualizarPagina(formData: FormData) {
     .select("id, slug")
     .maybeSingle();
 
-  if (error) throw new Error("Erro ao salvar: " + error.message);
-  if (!data) throw new Error("Nenhuma página foi atualizada.");
+  if (error) {
+    throw new Error("Erro ao salvar: " + error.message);
+  }
 
-  await registrarAtividade(supabase, user.id, id, title, "edited");
+  if (!data) {
+    throw new Error("Nenhuma página foi atualizada.");
+  }
+
+  await registrarAtividade(
+    supabase,
+    user.id,
+    id,
+    title,
+    "edited"
+  );
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/editar/" + id);
