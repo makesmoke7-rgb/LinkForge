@@ -2,29 +2,28 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function PlanoBadge() {
+export default async function PlanoBadge({
+  userId,
+}: {
+  userId: string;
+}) {
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return null;
-
-  const { data: assinatura } = await supabase
+  const { data: assinatura, error } = await supabase
     .from("user_subscriptions")
     .select("plan_id, status, expires_at")
-    .eq("user_id", user.id)
+    .eq("user_id", userId)
     .maybeSingle();
 
-  const dentroDaValidade =
-    !assinatura?.expires_at ||
-    new Date(assinatura.expires_at).getTime() > Date.now();
+  if (error) {
+    console.error("Erro ao consultar plano:", error.message);
+  }
 
   const pro =
     assinatura?.plan_id === "pro" &&
     assinatura.status === "active" &&
-    dentroDaValidade;
+    (!assinatura.expires_at ||
+      new Date(assinatura.expires_at).getTime() > Date.now());
 
   return (
     <Link
