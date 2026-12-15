@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sair } from "./actions";
 import ListaPaginas from "./lista-paginas";
 import Analytics from "./analytics";
+import PlanoBadge from "./plano-badge";
 
 export const metadata: Metadata = {
   title: "Dashboard — LINKFORGE",
@@ -42,7 +43,7 @@ function Icon({
   const paths = {
     layers: <>
       <path d="m12 2 9 5-9 5-9-5 9-5Z" />
-      <path d="m3 12 9 5 9-5M3 17l9 5 9-5" />
+      <path d="M3 12l9 5 9-5M3 17l9 5 9-5" />
     </>,
     check: <path d="m5 12 4 4L19 6" />,
     file: <>
@@ -284,6 +285,8 @@ export default async function DashboardPage() {
           </Link>
 
           <div className="flex items-center gap-3">
+            <PlanoBadge />
+
             <div className="hidden items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-2 sm:flex">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               <span className="text-xs text-emerald-200/80">Sistema online</span>
