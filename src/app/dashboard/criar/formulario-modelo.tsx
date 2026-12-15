@@ -136,7 +136,7 @@ export default function FormularioModelo({
 
             <label className="block text-sm">
               Preço (R$)
-              <input name="price" type="number" min="0" step="0.01" className={campo} />
+              <input name="price" type="number" min="5" max="10000" step="0.01" placeholder="A partir de 5,00" className={campo} />
             </label>
 
             <label className="block text-sm">
