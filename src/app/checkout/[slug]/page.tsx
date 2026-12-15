@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const MENSAGENS_ERRO: Record<string, string> = {
   nome: "Informe seu nome completo.",
   email: "Informe um e-mail válido.",
-  telefone: "Informe um telefone válido com DDD ou deixe em branco.",
+  telefone: "Informe um telefone válido com DDD.",
   requisicao: "Não foi possível processar o envio. Recarregue a página e tente novamente.",
   indisponivel: "O pagamento ainda não está disponível para esta página.",
   produto: "Esta página não possui um produto à venda.",
@@ -193,13 +193,16 @@ export default async function CheckoutPage({
 
                 <div>
                   <label htmlFor="buyer_phone" className="mb-2 block text-sm font-medium text-white/75">
-                    Telefone com DDD <span className="text-white/35">(opcional)</span>
+                    Telefone com DDD
                   </label>
                   <input
                     id="buyer_phone"
                     name="buyer_phone"
                     type="tel"
+                    required
+                    minLength={10}
                     maxLength={20}
+                    placeholder="(62) 99999-9999"
                     autoComplete="tel"
                     inputMode="tel"
                     className={campo}
