@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,18 @@ export default async function NovaPagina({
 
   if (!user) redirect("/login");
 
+  const { data: assinatura } = await supabase
+    .from("user_subscriptions")
+    .select("plan_id, status, expires_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  const pro =
+    assinatura?.plan_id === "pro" &&
+    assinatura.status === "active" &&
+    (!assinatura.expires_at ||
+      new Date(assinatura.expires_at).getTime() > Date.now());
+
   const { erro, detalhe } = await searchParams;
 
   const mensagens: Record<string, string> = {
@@ -32,6 +45,7 @@ export default async function NovaPagina({
     assinatura: "Não foi possível verificar a sua assinatura.",
     plano: "Não foi possível carregar os dados do seu plano.",
     contagem: "Não foi possível contar as suas páginas.",
+    template: "Esse modelo é exclusivo do plano Pro.",
   };
 
   return (
@@ -63,7 +77,7 @@ export default async function NovaPagina({
           </div>
         )}
 
-        <FormularioModelo action={criarPagina} />
+        <FormularioModelo action={criarPagina} planoPro={pro} />
       </div>
     </main>
   );
