@@ -20,7 +20,10 @@ export async function getSellerFee(
     .maybeSingle();
 
   if (assinaturaError) {
-    throw new Error("Não foi possível verificar o plano do vendedor.");
+    // Diagnóstico temporário: inclui a mensagem do Supabase.
+    throw new Error(
+      `Não foi possível verificar o plano do vendedor (${assinaturaError.message}).`,
+    );
   }
 
   const planId =
@@ -32,7 +35,9 @@ export async function getSellerFee(
     .in("plan_id", planId === "free" ? ["free"] : [planId, "free"]);
 
   if (taxasError || !taxas) {
-    throw new Error("Não foi possível carregar a taxa da plataforma.");
+    throw new Error(
+      `Não foi possível carregar a taxa da plataforma (${taxasError?.message ?? "sem dados"}).`,
+    );
   }
 
   // Se o plano não tiver taxa cadastrada, usa a do free (nunca assume 0%).
