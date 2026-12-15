@@ -94,7 +94,12 @@ export default async function MeusPedidosPage() {
           <div className="mt-8 space-y-4">
             {pedidos.map((pedido) => {
               const pago = pedido.status === "paid";
-              const whatsapp = (pedido.buyer_phone || "").replace(/\D/g, "");
+              const telefone = (pedido.buyer_phone || "").replace(/\D/g, "");
+              const whatsapp = telefone
+                ? telefone.startsWith("55") && (telefone.length === 12 || telefone.length === 13)
+                  ? telefone
+                  : `55${telefone}`
+                : "";
 
               return (
                 <article
