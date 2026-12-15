@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/client";
 
 type Modo = "entrar" | "cadastro";
 
-
 function traduzir(msg: string) {
   const m = msg.toLowerCase();
 
@@ -16,7 +15,7 @@ function traduzir(msg: string) {
   if (m.includes("already registered")) return "Este e-mail já está cadastrado.";
   if (m.includes("password")) return "Problema com a senha: " + msg;
   if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas. Aguarde um pouco.";
-  
+
   return "Erro do Supabase: " + msg;
 }
 
@@ -26,9 +25,11 @@ const campo =
 export function AuthForm({
   modoInicial,
   erroInicial,
+  destino = "/dashboard",
 }: {
   modoInicial: Modo;
   erroInicial: string;
+  destino?: string;
 }) {
   const router = useRouter();
   const [modo, setModo] = useState<Modo>(modoInicial);
@@ -56,24 +57,33 @@ export function AuthForm({
       const supabase = createClient();
 
       if (cadastro) {
+        const callbackUrl = new URL(
+          "/auth/callback",
+          window.location.origin
+        );
+
+        callbackUrl.searchParams.set("next", destino);
+
         const { data, error } = await supabase.auth.signUp({
           email,
           password: senha,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: callbackUrl.toString(),
           },
         });
 
         if (error) {
           setErro(traduzir(error.message));
         } else if (data.session) {
-          router.replace("/dashboard");
+          router.replace(destino);
           router.refresh();
           return;
         } else if (data.user && data.user.identities?.length === 0) {
           setErro("Este e-mail já está cadastrado. Tente entrar.");
         } else {
-          setAviso("Conta criada! Enviamos um link de confirmação para o seu e-mail.");
+          setAviso(
+            "Conta criada! Enviamos um link de confirmação para seu e-mail. Depois da confirmação, entre novamente para continuar."
+          );
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -84,7 +94,7 @@ export function AuthForm({
         if (error) {
           setErro(traduzir(error.message));
         } else {
-          router.replace("/dashboard");
+          router.replace(destino);
           router.refresh();
           return;
         }
@@ -133,7 +143,10 @@ export function AuthForm({
 
       <form onSubmit={enviar} className="mt-6 space-y-4">
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-white/60">
+          <label
+            htmlFor="email"
+            className="mb-1.5 block text-xs font-medium text-white/60"
+          >
             E-mail
           </label>
           <input
@@ -149,7 +162,10 @@ export function AuthForm({
         </div>
 
         <div>
-          <label htmlFor="senha" className="mb-1.5 block text-xs font-medium text-white/60">
+          <label
+            htmlFor="senha"
+            className="mb-1.5 block text-xs font-medium text-white/60"
+          >
             Senha
           </label>
           <input
@@ -166,13 +182,19 @@ export function AuthForm({
         </div>
 
         {erro && (
-          <p role="alert" className="rounded-xl border border-rose/30 bg-rose/10 px-4 py-3 text-sm text-white/85">
+          <p
+            role="alert"
+            className="rounded-xl border border-rose/30 bg-rose/10 px-4 py-3 text-sm text-white/85"
+          >
             {erro}
           </p>
         )}
 
         {aviso && (
-          <p role="status" className="rounded-xl border border-aqua/30 bg-aqua/10 px-4 py-3 text-sm text-white/85">
+          <p
+            role="status"
+            className="rounded-xl border border-aqua/30 bg-aqua/10 px-4 py-3 text-sm text-white/85"
+          >
             {aviso}
           </p>
         )}
