@@ -67,6 +67,7 @@ class CashinPayProvider implements PaymentProvider {
       throw new Error("Valor fora dos limites da CashinPay (R$ 5,00 a R$ 10.000,00).");
     }
     if (!input.buyer.phone) throw new Error("Telefone do comprador é obrigatório na CashinPay.");
+    if (!input.buyer.document) throw new Error("CPF do comprador é obrigatório na CashinPay.");
 
     const { status, json } = await api("/transactions", {
       method: "POST",
@@ -78,6 +79,7 @@ class CashinPayProvider implements PaymentProvider {
           name: input.buyer.name,
           email: input.buyer.email,
           phone: input.buyer.phone,
+          document: input.buyer.document,
         },
       },
     });
