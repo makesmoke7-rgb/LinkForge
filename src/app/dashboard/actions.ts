@@ -285,11 +285,9 @@ export async function criarPagina(formData: FormData) {
     ? templateValue
     : "product";
 
-  // Produto com preço usa o checkout Pix próprio (quando ligado): link externo opcional.
+  // Produto com preço pode usar o checkout Pix próprio: link externo opcional.
   const usaCheckoutProprio =
-    template === "product" &&
-    process.env.CHECKOUT_ENABLED === "true" &&
-    Number(priceValue) > 0;
+    template === "product" && Number(priceValue) > 0;
 
   if (!title || (!buttonUrl && !usaCheckoutProprio)) {
     redirect("/dashboard/criar?erro=campos");
@@ -472,8 +470,7 @@ export async function atualizarPagina(formData: FormData) {
   const primaryColor = String(formData.get("primary_color") || "");
   const buttonStyle = String(formData.get("button_style") || "");
 
-  const usaCheckoutProprio =
-    process.env.CHECKOUT_ENABLED === "true" && Number(priceValue) > 0;
+  const usaCheckoutProprio = Number(priceValue) > 0;
 
   if (!id || !title || (!buttonUrl && !usaCheckoutProprio)) {
     throw new Error("Preencha o nome e o link.");
