@@ -1,6 +1,6 @@
-
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { reaisToCents } from "@/lib/money";
 
 type LinkItem = {
   title: string;
@@ -370,11 +370,22 @@ export default async function PaginaPublica({
 
   const buttonUrl = validarUrl(pagina.button_url);
 
-  const button = buttonUrl ? (
+  // Checkout próprio: só vale para o modelo produto, com preço válido e com
+  // CHECKOUT_ENABLED=true. Fora disso, o botão segue exatamente como antes
+  // (link externo cadastrado pelo vendedor).
+  const usaCheckout =
+    process.env.CHECKOUT_ENABLED === "true" &&
+    template === "product" &&
+    (reaisToCents(pagina.price) ?? 0) > 0;
+
+  const buttonHref = usaCheckout
+    ? `/checkout/${encodeURIComponent(slug)}`
+    : buttonUrl;
+
+  const button = buttonHref ? (
     <a
-      href={buttonUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={buttonHref}
+      {...(usaCheckout ? {} : { target: "_blank", rel: "noopener noreferrer" })}
       className="group relative inline-flex min-h-14 items-center justify-center gap-3 overflow-hidden px-8 py-4 text-sm font-bold text-white shadow-2xl transition duration-300 hover:-translate-y-1 hover:brightness-110 active:scale-[0.98]"
       style={{
         background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}bb)`,
