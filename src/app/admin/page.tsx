@@ -38,6 +38,18 @@ type VisaoGeral = {
   seller_revenue: number | string;
 };
 
+type Pedido = {
+  order_id: string;
+  seller_id: string;
+  product_title: string | null;
+  amount: number | string;
+  platform_fee: number | string;
+  seller_amount: number | string;
+  status: string;
+  created_at: string;
+  paid_at: string | null;
+};
+
 const statusInfo: Record<string, { label: string; color: string }> = {
   pending: { label: "Pendente", color: "text-yellow-300 bg-yellow-400/10" },
   approved: { label: "Aprovado", color: "text-blue-300 bg-blue-400/10" },
@@ -45,6 +57,8 @@ const statusInfo: Record<string, { label: string; color: string }> = {
   paid: { label: "Pago", color: "text-green-300 bg-green-400/10" },
   rejected: { label: "Rejeitado", color: "text-red-300 bg-red-400/10" },
   failed: { label: "Falhou", color: "text-red-300 bg-red-400/10" },
+  refunded: { label: "Reembolsado", color: "text-orange-300 bg-orange-400/10" },
+  cancelled: { label: "Cancelado", color: "text-gray-300 bg-white/10" },
 };
 
 function dinheiro(valor: number | string) {
@@ -102,13 +116,16 @@ export default async function AdminPage({
   const [
     { data: saquesData, error: erroSaques },
     { data: visaoData, error: erroVisao },
+    { data: pedidosData, error: erroPedidos },
   ] = await Promise.all([
     supabase.rpc("admin_list_withdrawals"),
     supabase.rpc("admin_platform_overview"),
+    supabase.rpc("admin_list_orders"),
   ]);
 
   const saques = (saquesData ?? []) as Saque[];
   const visao = (visaoData?.[0] ?? null) as VisaoGeral | null;
+  const pedidos = (pedidosData ?? []) as Pedido[];
 
   let administradores: Administrador[] = [];
 
@@ -203,23 +220,107 @@ export default async function AdminPage({
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <Card
-                  titulo="Volume de vendas pagas"
-                  valor={dinheiro(visao.gross_sales)}
-                />
-                <Card
-                  titulo="Receita da LINKFORGE"
-                  valor={dinheiro(visao.platform_revenue)}
-                  cor="text-purple-300"
-                />
-                <Card
-                  titulo="Valor dos vendedores"
-                  valor={dinheiro(visao.seller_revenue)}
-                  cor="text-green-300"
-                />
+                <Card titulo="Volume de vendas pagas" valor={dinheiro(visao.gross_sales)} />
+                <Card titulo="Receita da LINKFORGE" valor={dinheiro(visao.platform_revenue)} cor="text-purple-300" />
+                <Card titulo="Valor dos vendedores" valor={dinheiro(visao.seller_revenue)} cor="text-green-300" />
               </div>
             </>
           )}
+        </section>
+
+        <section className="space-y-5 border-t border-white/10 pt-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-400">
+              Vendas
+            </p>
+            <h2 className="mt-2 text-xl font-bold">Histórico de pedidos</h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Últimos 100 pedidos registrados na plataforma. Consulta somente leitura.
+            </p>
+          </div>
+
+          {erroPedidos && (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+              Não foi possível carregar o histórico de pedidos. Verifique a função admin_list_orders no Supabase.
+            </div>
+          )}
+
+          {!erroPedidos && pedidos.length === 0 && (
+            <div className="rounded-2xl border border-white/10 bg-[#101119] p-8 text-center">
+              <p className="font-semibold">Nenhum pedido encontrado</p>
+              <p className="mt-2 text-sm text-gray-400">
+                Os pedidos registrados aparecerão aqui.
+              </p>
+            </div>
+          )}
+
+          {pedidos.map((pedido) => {
+            const info = statusInfo[pedido.status] ?? {
+              label: pedido.status,
+              color: "text-gray-300 bg-white/10",
+            };
+
+            return (
+              <article
+                key={pedido.order_id}
+                className="space-y-4 rounded-2xl border border-white/10 bg-[#101119] p-5"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs text-gray-500">Produto</p>
+                    <h3 className="mt-1 text-lg font-bold">
+                      {pedido.product_title || "Produto sem título"}
+                    </h3>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Pedido: {pedido.order_id}
+                    </p>
+                  </div>
+
+                  <span className={`w-fit rounded-full px-4 py-2 text-xs font-semibold ${info.color}`}>
+                    {info.label}
+                  </span>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="rounded-xl bg-black/20 p-3">
+                    <p className="text-xs text-gray-500">Valor do pedido</p>
+                    <p className="mt-1 font-semibold">{dinheiro(pedido.amount)}</p>
+                  </div>
+
+                  <div className="rounded-xl bg-black/20 p-3">
+                    <p className="text-xs text-gray-500">Comissão LINKFORGE</p>
+                    <p className="mt-1 font-semibold text-purple-300">
+                      {dinheiro(pedido.platform_fee)}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-black/20 p-3">
+                    <p className="text-xs text-gray-500">Valor do vendedor</p>
+                    <p className="mt-1 font-semibold text-green-300">
+                      {dinheiro(pedido.seller_amount)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2 border-t border-white/10 pt-4">
+                  <p className="text-xs text-gray-500">ID do vendedor</p>
+                  <p className="break-all font-mono text-xs text-gray-300">
+                    {pedido.seller_id}
+                  </p>
+
+                  <p className="text-xs text-gray-500">Criado em</p>
+                  <p className="text-sm">{dataFormatada(pedido.created_at)}</p>
+
+                  {pedido.paid_at && (
+                    <>
+                      <p className="text-xs text-gray-500">Pago em</p>
+                      <p className="text-sm">{dataFormatada(pedido.paid_at)}</p>
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </section>
 
         <section className="space-y-5 border-t border-white/10 pt-8">
@@ -239,12 +340,7 @@ export default async function AdminPage({
         </section>
 
         <section className="space-y-5">
-          <div>
-            <h2 className="text-xl font-bold">Solicitações de saque</h2>
-            <p className="mt-1 text-sm text-gray-400">
-              Analise os dados e atualize o andamento dos pagamentos.
-            </p>
-          </div>
+          <h2 className="text-xl font-bold">Solicitações de saque</h2>
 
           {erroSaques && (
             <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
