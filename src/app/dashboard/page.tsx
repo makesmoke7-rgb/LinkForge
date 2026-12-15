@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -150,6 +151,10 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
+
+  const { data: isAdmin } = await supabase.rpc(
+    "is_current_user_admin"
+  );
 
   const { data: pages } = await supabase
     .from("pages")
@@ -354,6 +359,15 @@ export default async function DashboardPage() {
               >
                 Financeiro
               </Link>
+
+              {isAdmin === true && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 rounded-xl border border-purple-400/30 bg-purple-400/10 px-5 py-3.5 text-sm font-medium text-purple-200 transition hover:bg-purple-400/20"
+                >
+                  Painel administrativo
+                </Link>
+              )}
             </div>
           </div>
         </section>
