@@ -43,6 +43,7 @@ type Pagina = {
   price: number | null;
   image_url: string | null;
   button_url: string | null;
+  seller_whatsapp?: string | null;
   background_color: string | null;
   primary_color: string | null;
   button_style: string | null;
@@ -117,6 +118,9 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
   const [description, setDescription] = useState(pagina.description || "");
   const [price, setPrice] = useState(pagina.price?.toString() || "");
   const [buttonUrl, setButtonUrl] = useState(pagina.button_url || "");
+  const [sellerWhatsapp, setSellerWhatsapp] = useState(
+    pagina.seller_whatsapp || ""
+  );
   const [imageUrl, setImageUrl] = useState(pagina.image_url || "");
   const [links, setLinks] = useState<LinkItem[]>(pagina.links || []);
   const [backgroundColor, setBackgroundColor] = useState(
@@ -484,6 +488,7 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
         <input type="hidden" name="description" value={description} />
         <input type="hidden" name="price" value={price} />
         <input type="hidden" name="button_url" value={primeiroLink} />
+        <input type="hidden" name="seller_whatsapp" value={sellerWhatsapp} />
         <input type="hidden" name="image_url" value={imageUrl} />
         <input type="hidden" name="background_color" value={backgroundColor} />
         <input type="hidden" name="primary_color" value={primaryColor} />
@@ -1036,14 +1041,33 @@ export default function EditorVisual({ pagina }: { pagina: Pagina }) {
                       PreÃ§o ou valor
                       <input
                         type="number"
-                        min={template === "product" ? 5 : 0}
-                        max={template === "product" ? 10000 : undefined}
+                        min="0"
                         step="0.01"
                         value={price}
                         onChange={(e) => setPrice(e.target.value)}
                         className={inputClass}
                         placeholder="49.90"
                       />
+                    </label>
+                  )}
+
+                  {template === "product" && (
+                    <label className={labelClass}>
+                      WhatsApp do vendedor *
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        required
+                        maxLength={20}
+                        value={sellerWhatsapp}
+                        onChange={(e) => setSellerWhatsapp(e.target.value)}
+                        className={inputClass}
+                        placeholder="(62) 99999-9999"
+                      />
+                      <span className="mt-1 block text-[10px] leading-5 text-white/40">
+                        O comprador poderÃ¡ falar com vocÃª somente apÃ³s a confirmaÃ§Ã£o do pagamento.
+                      </span>
                     </label>
                   )}
 
