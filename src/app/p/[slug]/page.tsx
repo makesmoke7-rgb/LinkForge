@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { reaisToCents } from "@/lib/money";
@@ -271,6 +272,57 @@ function renderBloco(bloco: PageBlock, primaryColor: string) {
     default:
       return null;
   }
+}
+
+// Título, descrição e imagem usados na prévia do link (WhatsApp, Instagram etc.).
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: pagina } = await supabase
+    .from("pages")
+    .select("title, description, image_url, published")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (!pagina || pagina.published !== true) {
+    return { title: "Página não encontrada" };
+  }
+
+  const titulo = String(pagina.title || "").slice(0, 70) || "LINKFORGE";
+
+  const descricaoBruta = String(pagina.description || "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const descricao =
+    descricaoBruta.length > 160
+      ? descricaoBruta.slice(0, 157) + "..."
+      : descricaoBruta || "Página criada com LINKFORGE.";
+
+  const imagem = validarUrl(pagina.image_url);
+
+  return {
+    title: titulo,
+    description: descricao,
+    openGraph: {
+      type: "website",
+      locale: "pt_BR",
+      title: titulo,
+      description: descricao,
+      ...(imagem ? { images: [{ url: imagem }] } : {}),
+    },
+    twitter: {
+      card: imagem ? "summary_large_image" : "summary",
+      title: titulo,
+      description: descricao,
+      ...(imagem ? { images: [imagem] } : {}),
+    },
+  };
 }
 
 export default async function PaginaPublica({

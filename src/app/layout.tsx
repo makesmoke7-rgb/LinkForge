@@ -5,10 +5,39 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap" });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://linkforge.makesmoke7.workers.dev";
+
+const TITULO = "LINKFORGE — Páginas profissionais de vendas";
+const DESCRICAO =
+  "Crie páginas profissionais para seus produtos em poucos minutos. Sem precisar programar, sem complicação.";
+
 export const metadata: Metadata = {
-  title: "LINKFORGE — Páginas profissionais de vendas",
-  description:
-    "Crie páginas profissionais para seus produtos em poucos minutos. Sem precisar programar, sem complicação.",
+  metadataBase: new URL(SITE_URL),
+  title: TITULO,
+  description: DESCRICAO,
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "LINKFORGE",
+    title: TITULO,
+    description: DESCRICAO,
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "LINKFORGE — Páginas profissionais de vendas",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITULO,
+    description: DESCRICAO,
+    images: ["/og.jpg"],
+  },
 };
 
 export const viewport: Viewport = {

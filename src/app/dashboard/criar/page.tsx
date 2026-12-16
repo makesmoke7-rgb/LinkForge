@@ -9,7 +9,6 @@ export default async function NovaPagina({
 }: {
   searchParams: Promise<{
     erro?: string;
-    detalhe?: string;
   }>;
 }) {
   const supabase = await createClient();
@@ -32,7 +31,7 @@ export default async function NovaPagina({
     (!assinatura.expires_at ||
       new Date(assinatura.expires_at).getTime() > Date.now());
 
-  const { erro, detalhe } = await searchParams;
+  const { erro } = await searchParams;
 
   const mensagens: Record<string, string> = {
     campos: "Preencha o nome e o link de contato ou compra.",
@@ -72,11 +71,6 @@ export default async function NovaPagina({
               {mensagens[erro] || "Ocorreu um erro."}
             </p>
 
-            {detalhe && (
-              <p className="mt-3 break-all text-sm text-red-200">
-                Erro do Supabase: {detalhe}
-              </p>
-            )}
           </div>
         )}
 

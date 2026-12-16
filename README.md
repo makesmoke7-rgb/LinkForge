@@ -2,7 +2,7 @@
 
 Plataforma SaaS para criar páginas profissionais de vendas (Brasil, foco em WhatsApp).
 
-Stack: Next.js (App Router) + TypeScript + Tailwind CSS + Supabase, hospedado na Vercel.
+Stack: Next.js (App Router) + TypeScript + Tailwind CSS + Supabase, hospedado na Cloudflare (Workers, via @opennextjs/cloudflare). Deploy automático pela integração com o GitHub.
 
 ## Rodar localmente
 
@@ -22,5 +22,5 @@ Veja `.env.example`. Segredos nunca vão para o repositório.
 - `proxy.ts`: atualiza a sessão e protege as rotas (Next.js 16).
 
 No Supabase (Authentication → URL Configuration):
-- Site URL: a URL de produção (ex.: `https://seu-projeto.vercel.app`)
-- Redirect URLs: `https://seu-projeto.vercel.app/auth/callback` e `http://localhost:3000/auth/callback`
+- Site URL: a URL de produção (ex.: `https://linkforge.makesmoke7.workers.dev`)
+- Redirect URLs: `https://linkforge.makesmoke7.workers.dev/auth/callback` e `http://localhost:3000/auth/callback`

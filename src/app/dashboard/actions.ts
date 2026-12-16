@@ -285,11 +285,8 @@ export async function criarPagina(formData: FormData) {
     .maybeSingle();
 
   if (assinaturaError) {
-    redirect(
-      `/dashboard/criar?erro=assinatura&detalhe=${encodeURIComponent(
-        assinaturaError.message
-      )}`
-    );
+    console.error("Erro ao verificar assinatura:", assinaturaError.message);
+    redirect("/dashboard/criar?erro=assinatura");
   }
 
   const assinaturaValida =
@@ -307,11 +304,11 @@ export async function criarPagina(formData: FormData) {
     .maybeSingle();
 
   if (planoError || !plano) {
-    redirect(
-      `/dashboard/criar?erro=plano&detalhe=${encodeURIComponent(
-        planoError?.message || "Plano não encontrado"
-      )}`
+    console.error(
+      "Erro ao carregar plano:",
+      planoError?.message || "Plano não encontrado"
     );
+    redirect("/dashboard/criar?erro=plano");
   }
 
   const { count, error: contagemError } = await supabase
@@ -320,11 +317,11 @@ export async function criarPagina(formData: FormData) {
     .eq("user_id", user.id);
 
   if (contagemError || count === null) {
-    redirect(
-      `/dashboard/criar?erro=contagem&detalhe=${encodeURIComponent(
-        contagemError?.message || "Contagem nula"
-      )}`
+    console.error(
+      "Erro ao contar páginas:",
+      contagemError?.message || "Contagem nula"
     );
+    redirect("/dashboard/criar?erro=contagem");
   }
 
   if (count >= plano.page_limit) {
@@ -466,11 +463,11 @@ export async function criarPagina(formData: FormData) {
     .single();
 
   if (error || !novaPagina) {
-    redirect(
-      `/dashboard/criar?erro=salvar&detalhe=${encodeURIComponent(
-        error?.message || "Erro ao criar página"
-      )}`
+    console.error(
+      "Erro ao criar página:",
+      error?.message || "Erro ao criar página"
     );
+    redirect("/dashboard/criar?erro=salvar");
   }
 
   await registrarAtividade(
