@@ -128,7 +128,7 @@ const RECURSOS: { icon: IconName; titulo: string; texto: string; wide?: boolean 
   { icon: "layout", titulo: "Templates profissionais", texto: "Modelos prontos e otimizados para celular, do minimalista ao ousado.", wide: true },
   { icon: "sliders", titulo: "Personalização simples", texto: "Edite textos, cores, fotos e preços por formulário. Sem código." },
   { icon: "chat", titulo: "Botões de WhatsApp", texto: "Leve o cliente direto para a conversa com você." },
-  { icon: "card", titulo: "Pagamento por Pix na sua página", texto: "O cliente paga por Pix sem sair do seu link e você recebe o aviso da venda por e-mail." },
+  { icon: "card", titulo: "Pagamento por Pix na sua página", texto: "O cliente paga por Pix sem sair do seu link e você vê a venda no painel assim que o pagamento é confirmado." },
   { icon: "globe", titulo: "Publicação por link personalizado", texto: "Um endereço curto e fácil de lembrar para divulgar." },
   { icon: "chart", titulo: "Estatísticas de visitas", texto: "Saiba quantas pessoas visitaram cada uma das suas páginas." },
   { icon: "layers", titulo: "Gerenciamento das páginas", texto: "Crie, edite, publique e despublique tudo em um só painel." },

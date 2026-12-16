@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import MarcarPedidosVistos from "./marcar-vistos";
 
 export const metadata: Metadata = {
   title: "Meus pedidos — LINKFORGE",
@@ -48,6 +49,7 @@ export default async function MeusPedidosPage() {
 
   return (
     <main className="min-h-screen bg-[#07060d] px-5 py-8 text-white md:px-8 md:py-12">
+      <MarcarPedidosVistos />
       <div className="mx-auto max-w-5xl">
         <Link
           href="/dashboard"
