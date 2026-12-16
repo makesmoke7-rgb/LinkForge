@@ -1,18 +1,14 @@
-
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
+    <span className={`inline-flex items-center gap-2 sm:gap-3 ${className}`}>
       <svg
-        width="48"
-        height="48"
         viewBox="0 0 64 64"
         fill="none"
         aria-hidden="true"
-        className="shrink-0"
-        style={{ filter: "drop-shadow(0 0 7px rgba(168,85,247,.75))" }}
+        className="h-9 w-9 shrink-0 sm:h-12 sm:w-12"
       >
         <path
           d="M13 5H28V37L39 48H56V59H34L13 38V5Z"
@@ -42,13 +38,13 @@ export function Logo({ className = "" }: { className?: string }) {
       </svg>
 
       <span
-        className="font-display text-[21px] font-bold uppercase tracking-[0.12em] sm:text-[25px]"
+        className="font-display text-[16px] font-bold uppercase tracking-[0.1em] sm:text-[25px] sm:tracking-[0.12em]"
         style={{
-          background: "linear-gradient(100deg,#F3E8FF,#C084FC 38%,#9333EA 72%,#E9D5FF)",
+          background:
+            "linear-gradient(100deg,#F3E8FF,#C084FC 38%,#9333EA 72%,#E9D5FF)",
           WebkitBackgroundClip: "text",
           backgroundClip: "text",
           color: "transparent",
-          filter: "drop-shadow(0 0 9px rgba(168,85,247,.55))",
         }}
       >
         LINKFORGE
@@ -147,6 +143,7 @@ export function Icon({
   );
 }
 
+// Link que vira botão desabilitado quando a rota ainda não existe (sem telas falsas).
 export function CtaLink({
   href,
   className = "",
