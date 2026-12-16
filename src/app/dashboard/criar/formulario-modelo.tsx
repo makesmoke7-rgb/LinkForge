@@ -178,12 +178,16 @@ export default function FormularioModelo({
               <input
                 name="price"
                 type="number"
+                required
                 min="5"
                 max="10000"
                 step="0.01"
                 placeholder="A partir de 5,00"
                 className={campo}
               />
+              <span className="mt-1 block text-xs text-white/50">
+                O pagamento é feito pelo checkout Pix do LINKFORGE.
+              </span>
             </label>
 
             <label className="block text-sm">
@@ -197,20 +201,6 @@ export default function FormularioModelo({
             </label>
 
             <ImageUpload />
-
-            <label className="block text-sm">
-              Link de compra (opcional)
-              <input
-                name="button_url"
-                type="url"
-                placeholder="https://..."
-                className={campo}
-              />
-              <span className="mt-1 block text-xs text-white/50">
-                Deixe em branco para vender pelo checkout Pix do LINKFORGE
-                (precisa ter preço).
-              </span>
-            </label>
 
             <label className="block text-sm">
               WhatsApp do vendedor
