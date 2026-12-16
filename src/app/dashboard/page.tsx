@@ -1,7 +1,9 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { formatBRL, reaisToCents } from "@/lib/money";
 import { Logo } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { sair } from "./actions";
@@ -244,6 +246,33 @@ export default async function DashboardPage() {
 
   const activities: Activity[] = activityData ?? [];
 
+  // Vendas pagas depois da última vez que o vendedor abriu "Meus pedidos".
+  // Sem registro (primeiro acesso neste navegador), olha os últimos 7 dias.
+  const cookieVistos = Number(
+    (await cookies()).get("lf_pedidos_vistos")?.value
+  );
+  const vistoEm =
+    Number.isFinite(cookieVistos) && cookieVistos > 0
+      ? cookieVistos
+      : Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  const { data: vendasNovasData, count: vendasNovasTotal, error: vendasNovasError } =
+    await supabase
+      .from("orders")
+      .select("id, product_title, amount, paid_at", { count: "exact" })
+      .eq("seller_id", user.id)
+      .eq("status", "paid")
+      .gt("paid_at", new Date(vistoEm).toISOString())
+      .order("paid_at", { ascending: false })
+      .limit(3);
+
+  if (vendasNovasError) {
+    console.error("Erro ao carregar vendas novas:", vendasNovasError.message);
+  }
+
+  const vendasNovas = vendasNovasData ?? [];
+  const totalVendasNovas = vendasNovasTotal ?? vendasNovas.length;
+
   return (
     <div className="dashboard-shell relative min-h-screen overflow-hidden">
       <style>{`
@@ -309,6 +338,37 @@ export default async function DashboardPage() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 md:px-8 md:pt-10">
+        {totalVendasNovas > 0 && (
+          <Link
+            href="/dashboard/pedidos"
+            className="dash-enter mb-5 block rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-emerald-500/15 to-emerald-500/[0.04] p-4 transition hover:border-emerald-300/50 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-emerald-100">
+                  {totalVendasNovas === 1
+                    ? "Você tem 1 venda nova!"
+                    : `Você tem ${totalVendasNovas} vendas novas!`}
+                </p>
+                <ul className="mt-1.5 space-y-0.5 text-xs text-emerald-100/70">
+                  {vendasNovas.map((venda) => (
+                    <li key={venda.id} className="truncate">
+                      {venda.product_title} ·{" "}
+                      {formatBRL(reaisToCents(venda.amount) ?? 0)}
+                    </li>
+                  ))}
+                  {totalVendasNovas > vendasNovas.length && (
+                    <li>e mais {totalVendasNovas - vendasNovas.length}...</li>
+                  )}
+                </ul>
+              </div>
+              <span className="shrink-0 rounded-xl bg-emerald-400/20 px-4 py-2 text-xs font-semibold text-emerald-100">
+                Ver pedidos
+              </span>
+            </div>
+          </Link>
+        )}
+
         <section className="dash-enter relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-[#21133c] via-[#130f23] to-[#0b0a12] p-5 shadow-[0_20px_70px_rgba(76,29,149,.13)] sm:p-8 md:p-10">
           <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-violet-300/10" />
           <div className="pointer-events-none absolute -right-5 -top-12 h-44 w-44 rounded-full border border-violet-300/10" />
