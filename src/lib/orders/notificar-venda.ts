@@ -5,6 +5,7 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { enviarEmail, escaparHtml } from "@/lib/email";
 import { formatBRL, reaisToCents } from "@/lib/money";
+import { enviarPushParaUsuario } from "@/lib/push";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -45,6 +46,30 @@ export async function avisarVendedorDaVenda(
     .maybeSingle();
 
   if (error || !pedido || pedido.status !== "paid") return;
+
+  // Notificação no celular. Falha aqui não impede o e-mail abaixo.
+  try {
+    const produtoPush = limparLinha(pedido.product_title, 80) || "Seu produto";
+    const valorPush = formatBRL(reaisToCents(pedido.amount) ?? 0);
+
+    await enviarPushParaUsuario(
+      admin,
+      pedido.seller_id,
+      {
+        title: "Você vendeu!",
+        body: `${produtoPush} · ${valorPush}`,
+        url: "/dashboard/pedidos",
+        tag: `venda-${pedido.id}`,
+      },
+      // Mesmo pedido avisado duas vezes (webhook repetido) substitui o aviso.
+      { topic: String(pedido.id).replace(/-/g, "").slice(0, 32) },
+    );
+  } catch (e) {
+    console.error(
+      "Erro ao enviar push de venda:",
+      e instanceof Error ? e.message : "desconhecido",
+    );
+  }
 
   const { data: usuario, error: usuarioError } =
     await admin.auth.admin.getUserById(pedido.seller_id);
