@@ -8,6 +8,7 @@ import { sair } from "./actions";
 import ListaPaginas from "./lista-paginas";
 import Analytics from "./analytics";
 import PlanoBadge from "./plano-badge";
+import AtivarAvisos from "./ativar-avisos";
 
 export const metadata: Metadata = {
   title: "Dashboard — LINKFORGE",
@@ -403,6 +404,12 @@ export default async function DashboardPage() {
             <p className="mt-1 text-2xl font-semibold text-white sm:text-4xl">{rascunhos}</p>
           </div>
         </section>
+
+        {process.env.VAPID_PUBLIC_KEY && (
+          <section className="mt-5 sm:mt-7">
+            <AtivarAvisos vapidPublicKey={process.env.VAPID_PUBLIC_KEY} />
+          </section>
+        )}
 
         <section className="mt-8">
           <Analytics pages={lista} views={views} />
