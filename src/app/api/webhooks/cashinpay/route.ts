@@ -7,6 +7,7 @@ import {
   ProviderDisabledError,
 } from "@/lib/payments/provider";
 import { isOrderStatus } from "@/lib/orders/status";
+import { avisarVendedorDaVenda } from "@/lib/orders/notificar-venda";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -208,6 +209,18 @@ export async function POST(request: Request) {
       "Webhook CashinPay: valor divergente.",
       event.providerPaymentId,
     );
+  }
+
+  // Avisa o vendedor por e-mail. Falha no e-mail nunca derruba o webhook.
+  if (event.status === "paid" && data !== "amount_mismatch") {
+    try {
+      await avisarVendedorDaVenda(admin, event.providerPaymentId);
+    } catch (e) {
+      console.error(
+        "Erro ao avisar o vendedor:",
+        e instanceof Error ? e.message : "desconhecido",
+      );
+    }
   }
 
   return NextResponse.json({
