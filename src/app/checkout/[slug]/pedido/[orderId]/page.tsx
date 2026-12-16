@@ -42,7 +42,9 @@ export default async function PedidoPage({
 
   const { data: pagina } = await admin
     .from("pages")
-    .select("slug, background_color, primary_color, button_url")
+    .select(
+      "slug, background_color, primary_color, button_url, seller_whatsapp"
+    )
     .eq("id", pedido.page_id)
     .maybeSingle();
 
@@ -53,7 +55,17 @@ export default async function PedidoPage({
   const accent = validarCor(pagina.primary_color, "#a78bfa");
   const background = validarCor(pagina.background_color, "#08090d");
   let contatoVendedor: string | null = null;
-  if (typeof pagina.button_url === "string") {
+
+  // O WhatsApp do vendedor (obrigatório no produto) é a fonte principal.
+  const whatsappVendedor =
+    typeof pagina.seller_whatsapp === "string"
+      ? pagina.seller_whatsapp.replace(/\D/g, "")
+      : "";
+
+  if (/^55[1-9][0-9]9?[0-9]{8}$/.test(whatsappVendedor)) {
+    contatoVendedor = `https://wa.me/${whatsappVendedor}`;
+  } else if (typeof pagina.button_url === "string") {
+    // Reserva para páginas antigas que só tinham um link wa.me em button_url.
     try {
       const url = new URL(pagina.button_url);
       const host = url.hostname.toLowerCase();
