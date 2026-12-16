@@ -40,7 +40,7 @@ export function Hero() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-aqua opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-aqua" />
             </span>
-            Em construção · acesso antecipado em breve
+            Receba por Pix direto na sua página
           </p>
           <h1 className="animate-rise mt-6 font-display text-[2.6rem] font-semibold leading-[1.04] tracking-tight sm:text-6xl lg:text-[4.1rem]" style={{ animationDelay: "100ms" }}>
             Transforme seus produtos em <span className="text-forge animate-shimmer">páginas que vendem.</span>
@@ -75,7 +75,7 @@ export function Demo() {
   return (
     <section id="demonstracao" className="scroll-mt-20 border-t border-white/[0.06] py-20 md:py-28">
       <SectionHead eyebrow="Demonstração" title={<>Um estilo para cada tipo de <span className="text-forge">negócio</span></>}>
-        Veja como suas páginas podem ficar. Telas ilustrativas do produto em desenvolvimento.
+        Veja como suas páginas podem ficar. Telas ilustrativas dos modelos.
       </SectionHead>
       <div className="mx-auto mt-14 grid max-w-6xl justify-items-center gap-14 px-5 md:grid-cols-3 md:gap-4 md:px-4 lg:gap-10">
         {TEMPLATES.map((t, i) => (
@@ -128,9 +128,9 @@ const RECURSOS: { icon: IconName; titulo: string; texto: string; wide?: boolean 
   { icon: "layout", titulo: "Templates profissionais", texto: "Modelos prontos e otimizados para celular, do minimalista ao ousado.", wide: true },
   { icon: "sliders", titulo: "Personalização simples", texto: "Edite textos, cores, fotos e preços por formulário. Sem código." },
   { icon: "chat", titulo: "Botões de WhatsApp", texto: "Leve o cliente direto para a conversa com você." },
-  { icon: "card", titulo: "Links externos de pagamento", texto: "Conecte o link do seu checkout ou gateway de pagamento." },
+  { icon: "card", titulo: "Pagamento por Pix na sua página", texto: "O cliente paga por Pix sem sair do seu link e você recebe o aviso da venda por e-mail." },
   { icon: "globe", titulo: "Publicação por link personalizado", texto: "Um endereço curto e fácil de lembrar para divulgar." },
-  { icon: "chart", titulo: "Estatísticas de visitas e cliques", texto: "Saiba quantas pessoas visitaram e clicaram em comprar." },
+  { icon: "chart", titulo: "Estatísticas de visitas", texto: "Saiba quantas pessoas visitaram cada uma das suas páginas." },
   { icon: "layers", titulo: "Gerenciamento das páginas", texto: "Crie, edite, publique e despublique tudo em um só painel." },
 ];
 
@@ -138,7 +138,7 @@ export function Features() {
   return (
     <section id="recursos" className="scroll-mt-20 border-t border-white/[0.06] py-20 md:py-28">
       <SectionHead eyebrow="Recursos" title={<>Tudo o que você precisa para <span className="text-forge">vender mais</span></>}>
-        O LINKFORGE está em desenvolvimento. Os recursos abaixo estão planejados para o lançamento.
+        Do primeiro modelo à primeira venda, tudo em um só lugar.
       </SectionHead>
       <div className="mx-auto mt-14 grid max-w-6xl gap-5 px-5 sm:grid-cols-2 lg:grid-cols-4">
         {RECURSOS.map((r, i) => (
@@ -146,7 +146,6 @@ export function Features() {
             <div className="card h-full p-7">
               <div className="flex items-start justify-between">
                 <IconBox name={r.icon} />
-                <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/45">Planejado</span>
               </div>
               <h3 className="mt-6 font-display text-lg font-semibold">{r.titulo}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-white/60">{r.texto}</p>
