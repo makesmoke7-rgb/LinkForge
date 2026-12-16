@@ -42,6 +42,10 @@ export default async function MeusPedidosPage() {
     .order("created_at", { ascending: false })
     .limit(200);
 
+  if (error) {
+    console.error("Erro ao carregar pedidos:", error.message);
+  }
+
   return (
     <main className="min-h-screen bg-[#07060d] px-5 py-8 text-white md:px-8 md:py-12">
       <div className="mx-auto max-w-5xl">
@@ -80,8 +84,7 @@ export default async function MeusPedidosPage() {
 
         {error ? (
           <div className="mt-8 rounded-2xl border border-rose-400/20 bg-rose-400/10 p-5 text-sm text-rose-200">
-            Não foi possível carregar seus pedidos.
-            {error.message}
+            Não foi possível carregar seus pedidos. Tente novamente em instantes.
           </div>
         ) : !pedidos || pedidos.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-white/15 p-8 text-center">

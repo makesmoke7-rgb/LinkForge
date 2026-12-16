@@ -13,10 +13,11 @@ function traduzir(msg: string) {
   if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
   if (m.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar.";
   if (m.includes("already registered")) return "Este e-mail já está cadastrado.";
-  if (m.includes("password")) return "Problema com a senha: " + msg;
+  if (m.includes("password")) return "Senha inválida. Use pelo menos 8 caracteres.";
   if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas. Aguarde um pouco.";
 
-  return "Erro do Supabase: " + msg;
+  console.error("Erro de autenticação:", msg);
+  return "Não foi possível concluir. Tente novamente em instantes.";
 }
 
 const campo =

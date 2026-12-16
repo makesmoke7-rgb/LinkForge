@@ -439,7 +439,7 @@ export default async function FinanceiroPage() {
             role="alert"
             className="mt-6 rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"
           >
-            Falha ao carregar pedidos: {error.message}
+            Não foi possível carregar seus pedidos. Tente novamente em instantes.
           </div>
         )}
 
