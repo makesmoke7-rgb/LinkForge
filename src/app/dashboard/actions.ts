@@ -333,7 +333,7 @@ export async function criarPagina(formData: FormData) {
 
   const title = String(formData.get("title") || "").trim();
   const description = String(formData.get("description") || "").trim();
-  const buttonUrl = String(formData.get("button_url") || "").trim();
+  const buttonUrlInformado = String(formData.get("button_url") || "").trim();
   const imageUrl = String(formData.get("image_url") || "").trim();
   const priceValue = String(formData.get("price") || "").trim();
   const sellerWhatsappValue = String(
@@ -357,8 +357,9 @@ export async function criarPagina(formData: FormData) {
     redirect("/dashboard/criar?erro=template");
   }
 
-  const usaCheckoutProprio =
-    template === "product" && Number(priceValue) > 0;
+  // Produto vende somente pelo checkout Pix do site: link externo de compra
+  // nao existe mais, mesmo que alguem force o campo na requisicao.
+  const buttonUrl = template === "product" ? "" : buttonUrlInformado;
 
   const links = template === "links" ? lerLinks(formData) : [];
 
@@ -367,8 +368,8 @@ export async function criarPagina(formData: FormData) {
   }
 
   if (template === "product") {
-    if (!buttonUrl && !usaCheckoutProprio) {
-      redirect("/dashboard/criar?erro=campos");
+    if (!(Number(priceValue) > 0)) {
+      redirect("/dashboard/criar?erro=preco");
     }
 
     if (!validarWhatsApp(sellerWhatsappValue)) {
@@ -593,7 +594,7 @@ export async function atualizarPagina(formData: FormData) {
   const id = String(formData.get("id") || "").trim();
   const title = String(formData.get("title") || "").trim();
   const description = String(formData.get("description") || "").trim();
-  const buttonUrl = String(formData.get("button_url") || "").trim();
+  const buttonUrlInformado = String(formData.get("button_url") || "").trim();
   const imageUrl = String(formData.get("image_url") || "").trim();
   const priceValue = String(formData.get("price") || "").trim();
 
@@ -621,8 +622,16 @@ export async function atualizarPagina(formData: FormData) {
   }
 
   const template = paginaAtual.template;
-  const usaCheckoutProprio =
-    template === "product" && Number(priceValue) > 0;
+
+  // Produto vende somente pelo checkout Pix do site: o link externo e sempre
+  // descartado ao salvar.
+  const buttonUrl = template === "product" ? "" : buttonUrlInformado;
+
+  if (template === "product" && !(Number(priceValue) > 0)) {
+    throw new Error(
+      "Informe o preço do produto, entre R$ 5,00 e R$ 10.000,00."
+    );
+  }
 
   if (template === "product" && !validarWhatsApp(sellerWhatsappValue)) {
     throw new Error("Informe um WhatsApp válido com DDD.");
@@ -682,10 +691,6 @@ export async function atualizarPagina(formData: FormData) {
     revalidatePath("/dashboard/editar/" + id);
     revalidatePath("/p/" + data.slug);
     redirect("/dashboard");
-  }
-
-  if (template === "product" && !buttonUrl && !usaCheckoutProprio) {
-    throw new Error("Informe o link de compra.");
   }
 
   if (template !== "product" && !buttonUrl) {
@@ -762,7 +767,7 @@ export async function atualizarPagina(formData: FormData) {
         (cents < MIN_PIX_CENTS || cents > MAX_PIX_CENTS))
     ) {
       throw new Error(
-        "Para produtos com pagamento Pix, o preço deve ser zero ou estar entre R$ 5,00 e R$ 10.000,00."
+        "Para produtos com pagamento Pix, o preço deve estar entre R$ 5,00 e R$ 10.000,00."
       );
     }
 

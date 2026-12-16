@@ -369,11 +369,14 @@ export default async function PaginaPublica({
           ? "Acessar agora"
           : pagina.button_text || "Comprar agora";
 
-  const buttonUrl = validarUrl(pagina.button_url);
+  // Produto vende somente pelo checkout Pix do site: ignora qualquer link
+  // externo antigo que ainda esteja gravado em button_url.
+  const buttonUrl =
+    template === "product" ? null : validarUrl(pagina.button_url);
 
   // Checkout próprio: só vale para o modelo produto, com preço válido e com
-  // CHECKOUT_ENABLED=true. Fora disso, o botão segue exatamente como antes
-  // (link externo cadastrado pelo vendedor).
+  // CHECKOUT_ENABLED=true. Se o checkout estiver desligado, o produto fica
+  // sem botão de compra (não existe mais link externo para produto).
   const usaCheckout =
     getPaymentProvider().enabled &&
     process.env.CHECKOUT_ENABLED !== "false" &&
